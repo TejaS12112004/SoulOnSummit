@@ -6,7 +6,7 @@ interface TrekOverviewProps {
   trek: TrekResponseDto
 }
 
-const cardClassName = "bg-card border border-border shadow-sm rounded-2xl p-7 md:p-8"
+const cardClassName = "bg-card border border-border shadow-sm rounded-2xl p-5 md:p-8"
 const statBoxClassName = "bg-muted rounded-xl p-4 flex flex-col gap-2"
 
 function StatCard({ iconNode, label, value }: { iconNode: ReactNode; label: string; value: string }) {
@@ -38,7 +38,7 @@ export function TrekOverview({ trek }: TrekOverviewProps) {
         {trek.description || 'Description coming soon.'}
       </p>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px' }}>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <StatCard
           iconNode={<Timer style={{ width: 20, height: 20 }} strokeWidth={1.5} />}
           label="Duration"
@@ -61,7 +61,7 @@ export function TrekOverview({ trek }: TrekOverviewProps) {
         <StatCard
           iconNode={<Users style={{ width: 20, height: 20, color: '#5B21B6' }} strokeWidth={2} />}
           label="Group Size"
-          value="Max 12"
+          value="Max 50"
         />
       </div>
     </section>

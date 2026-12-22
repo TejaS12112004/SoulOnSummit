@@ -4,7 +4,7 @@ interface TrekThingsToCarryProps {
   items: PackingItemResponseDto[]
 }
 
-const cardClassName = "bg-card border border-border shadow-sm rounded-2xl p-7 md:p-8"
+const cardClassName = "bg-card border border-border shadow-sm rounded-2xl p-5 md:p-8"
 
 export function TrekThingsToCarry({ items }: TrekThingsToCarryProps) {
   return (
@@ -14,7 +14,7 @@ export function TrekThingsToCarry({ items }: TrekThingsToCarryProps) {
       </h2>
 
       {items && items.length > 0 ? (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px 32px' }}>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-2.5">
           {items.map((item) => (
             <div key={item.id} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
               <span style={{ marginTop: '7px', width: '6px', height: '6px', borderRadius: '50%', background: '#F59E0B', flexShrink: 0 }} />

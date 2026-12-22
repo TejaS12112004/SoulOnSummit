@@ -92,9 +92,9 @@ export function SettingsPage() {
         Account Settings
       </h1>
       
-      <div className="flex flex-col md:flex-row gap-8">
+      <div className="flex flex-col lg:flex-row gap-8">
         {/* Sidebar */}
-        <aside className="w-full md:w-64 shrink-0">
+        <aside className="w-full lg:w-64 shrink-0">
           <nav className="flex flex-col gap-2">
             {tabs.map((tab) => {
               const Icon = tab.icon;
@@ -120,7 +120,7 @@ export function SettingsPage() {
         </aside>
 
         {/* Content Area */}
-        <div className="flex-1 bg-card rounded-2xl border border-border shadow-sm p-8 md:p-12 min-h-[400px]">
+        <div className="flex-1 bg-card rounded-2xl border border-border shadow-sm p-5 md:p-12 min-h-[400px]">
           
           {/* Security Tab */}
           {activeTab === 'security' && (

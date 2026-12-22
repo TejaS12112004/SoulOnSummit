@@ -41,7 +41,7 @@ export function UpcomingTrekCard({ booking }: UpcomingTrekCardProps) {
 
       <div style={{ display: 'flex', gap: '24px', flexWrap: 'wrap' }}>
         {/* Trek Image */}
-        <div style={{ width: '100%', maxWidth: '240px', height: '160px', borderRadius: '12px', overflow: 'hidden', flexShrink: 0 }}>
+        <div className="sm:max-w-[240px]" style={{ width: '100%', height: '160px', borderRadius: '12px', overflow: 'hidden', flexShrink: 0 }}>
           <img 
             src={booking.trekImageUrl || "https://images.unsplash.com/photo-1522199670076-2852f80289c3?auto=format&fit=crop&q=80&w=400"} 
             alt={booking.trekTitle} 
@@ -50,7 +50,7 @@ export function UpcomingTrekCard({ booking }: UpcomingTrekCardProps) {
         </div>
 
         {/* Trek Info & Buttons */}
-        <div style={{ flex: 1, minWidth: '280px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <div style={{ flex: 1, minWidth: 'min(280px, 100%)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
           <div>
             <h3 className="text-foreground" style={{ fontSize: '1.3rem', fontWeight: 800, fontFamily: 'inherit', margin: '0 0 12px', letterSpacing: '-0.02em' }}>
               {booking.trekTitle}

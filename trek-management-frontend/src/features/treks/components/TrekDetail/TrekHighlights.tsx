@@ -5,7 +5,7 @@ interface TrekHighlightsProps {
   highlights: HighlightResponseDto[]
 }
 
-const cardClassName = "bg-card border border-border shadow-sm rounded-2xl p-7 md:p-8"
+const cardClassName = "bg-card border border-border shadow-sm rounded-2xl p-5 md:p-8"
 
 const emptyStateClassName = "text-muted-foreground flex flex-col items-center justify-center py-8 gap-2"
 

@@ -93,7 +93,7 @@ export function FeaturedTreks() {
         )}
 
         {/* Gap + View All button */}
-        <div style={{ textAlign: 'center', padding: '56px 0 88px' }}>
+        <div style={{ textAlign: 'center', padding: 'clamp(36px, 6vw, 56px) 0 clamp(56px, 9vw, 88px)' }}>
           <Button
             asChild
             style={{

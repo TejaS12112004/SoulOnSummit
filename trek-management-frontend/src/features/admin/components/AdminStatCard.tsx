@@ -14,7 +14,7 @@ export function AdminStatCard({ icon, iconBgColor, value, label, growth }: Admin
     <div style={{
       background: '#fff',
       borderRadius: '16px',
-      padding: '24px',
+      padding: 'clamp(16px, 3vw, 24px)',
       boxShadow: '0 1px 4px rgba(0,0,0,0.03)',
       display: 'flex',
       flexDirection: 'column',
@@ -41,7 +41,7 @@ export function AdminStatCard({ icon, iconBgColor, value, label, growth }: Admin
       </div>
 
       <div style={{ marginTop: '16px' }}>
-        <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#1C2B3A', fontFamily: 'inherit', letterSpacing: '-0.02em', lineHeight: 1 }}>
+        <div style={{ fontSize: 'clamp(1.15rem, 5vw, 1.6rem)', fontWeight: 800, color: '#1C2B3A', fontFamily: 'inherit', letterSpacing: '-0.02em', lineHeight: 1 }}>
           {value}
         </div>
         <div style={{ fontSize: '0.8rem', fontWeight: 600, color: '#9CA3AF', marginTop: '6px', fontFamily: 'inherit' }}>

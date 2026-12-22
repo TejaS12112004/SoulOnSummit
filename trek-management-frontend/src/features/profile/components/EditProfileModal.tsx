@@ -60,7 +60,7 @@ export function EditProfileModal({ onClose }: EditProfileModalProps) {
   return (
     <div style={{
       position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 1000,
-      display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px'
+      display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 'clamp(12px, 4vw, 24px)'
     }}>
       <div style={{
         background: '#fff', borderRadius: '24px', width: '100%', maxWidth: '600px',
@@ -84,14 +84,14 @@ export function EditProfileModal({ onClose }: EditProfileModalProps) {
         </div>
 
         {/* Form Body */}
-        <div style={{ padding: '32px', overflowY: 'auto', flex: 1 }}>
+        <div style={{ padding: 'clamp(20px, 5vw, 32px)', overflowY: 'auto', flex: 1 }}>
           {error && (
             <div style={{ background: '#FEE2E2', color: '#B91C1C', padding: '12px 16px', borderRadius: '12px', fontSize: '0.9rem', marginBottom: '24px', fontWeight: 600 }}>
               {error}
             </div>
           )}
 
-          <form id="edit-profile-form" onSubmit={handleSubmit} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
+          <form id="edit-profile-form" onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
             
             {/* First Name */}
             <div>
@@ -141,7 +141,7 @@ export function EditProfileModal({ onClose }: EditProfileModalProps) {
             </div>
 
             {/* Address */}
-            <div style={{ gridColumn: 'span 2' }}>
+            <div className="sm:col-span-2">
               <label style={labelStyle}>Address</label>
               <input type="text" name="address" value={formData.address} onChange={handleChange} style={inputStyle} />
             </div>

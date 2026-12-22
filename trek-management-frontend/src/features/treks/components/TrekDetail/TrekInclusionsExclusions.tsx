@@ -14,7 +14,7 @@ export function TrekInclusionsExclusions({ trek }: TrekInclusionsExclusionsProps
   const exclusions = trek.exclusions ?? []
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
       {/* Inclusions */}
       <section className={cardClassName}>
         <h2 className="text-foreground" style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '1rem', fontWeight: 700, marginBottom: '14px', fontFamily: 'inherit' }}>

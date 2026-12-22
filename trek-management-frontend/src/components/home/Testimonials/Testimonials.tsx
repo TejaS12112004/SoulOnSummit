@@ -19,7 +19,7 @@ export function Testimonials() {
   return (
     <section
       className="bg-muted"
-      style={{ padding: '96px 24px' }}
+      style={{ padding: 'clamp(56px, 10vw, 96px) 24px' }}
       aria-labelledby="testimonials-title"
     >
       <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
@@ -62,14 +62,9 @@ export function Testimonials() {
           </motion.h2>
         </motion.div>
 
-        {/* 3-col grid */}
+        {/* Stacked on phones, 3 columns from tablets up */}
         <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(3, 1fr)',
-            gap: '16px',
-            marginBottom: '40px',
-          }}
+          className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10"
         >
           {visible.map((testimonial, i) => (
             <TestimonialCard
@@ -97,6 +92,7 @@ export function Testimonials() {
                 onClick={() => setPage(i)}
                 style={{
                   height: '8px',
+                  minHeight: '8px',
                   width: i === page ? '28px' : '8px',
                   borderRadius: '9999px',
                   background: i === page ? '#1F4D3A' : 'hsl(var(--border))',

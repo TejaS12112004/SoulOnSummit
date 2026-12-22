@@ -12,7 +12,7 @@ export function Newsletter() {
     <section
       style={{
         background: '#163B2A',
-        padding: '80px 24px 88px',
+        padding: 'clamp(56px, 8vw, 80px) 24px clamp(56px, 9vw, 88px)',
         position: 'relative',
         overflow: 'hidden',
       }}

@@ -192,7 +192,7 @@ export function ProfileImageUploadModal({ onClose }: ProfileImageUploadModalProp
           {mode === 'camera' && (
             <div style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
               <div style={{ 
-                width: '300px', height: '300px', borderRadius: '50%', overflow: 'hidden', 
+                width: '100%', maxWidth: '300px', aspectRatio: '1 / 1', borderRadius: '50%', overflow: 'hidden', 
                 background: '#000', marginBottom: '24px', border: '4px solid #1F4D3A' 
               }}>
                 <video 

@@ -10,10 +10,10 @@ export function CategoryCard({ category }: CategoryCardProps) {
     <Link
       to={category.href}
       aria-label={`Explore ${category.name} treks`}
+      className="h-[190px] md:h-[260px]"
       style={{
         position: 'relative',
         display: 'block',
-        height: '260px',
         borderRadius: '18px',
         overflow: 'hidden',
         textDecoration: 'none',

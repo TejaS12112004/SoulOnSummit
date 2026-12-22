@@ -49,7 +49,7 @@ export function FeaturedTrekCard({ trek }: FeaturedTrekCardProps) {
   return (
     <Link
       to={toTrekDetail(trek.id)}
-      className="group flex flex-col bg-card rounded-[16px] overflow-hidden transition-all duration-300 shadow-sm hover:shadow-xl border border-border hover:-translate-y-1"
+      className="group flex flex-col max-lg:items-stretch bg-card rounded-[16px] overflow-hidden transition-all duration-300 shadow-sm hover:shadow-xl border border-border hover:-translate-y-1"
     >
       {/* Image */}
       <div style={{ position: 'relative', aspectRatio: '4/3', overflow: 'hidden', background: '#1A1A0F' }}>

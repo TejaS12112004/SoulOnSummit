@@ -17,7 +17,7 @@ export function AdminProfilePage() {
         </p>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '300px 1fr', gap: '32px' }}>
+      <div className="grid grid-cols-1 xl:grid-cols-[300px_1fr] gap-6 xl:gap-8">
         
         {/* Left Column: Avatar & Quick Actions */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
@@ -75,7 +75,7 @@ export function AdminProfilePage() {
               Contact Information
             </h3>
             
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div>
                 <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '8px' }}>
                   Email Address
@@ -96,7 +96,7 @@ export function AdminProfilePage() {
                 </div>
               </div>
 
-              <div style={{ gridColumn: 'span 2' }}>
+              <div className="sm:col-span-2">
                 <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '8px' }}>
                   Location
                 </div>

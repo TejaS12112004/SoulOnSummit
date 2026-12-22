@@ -11,7 +11,7 @@ export function Gallery() {
   return (
     <section
       className="bg-background"
-      style={{ padding: '96px 24px' }}
+      style={{ padding: 'clamp(56px, 10vw, 96px) 24px' }}
       aria-labelledby="gallery-title"
     >
       <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
@@ -65,13 +65,9 @@ export function Gallery() {
           </motion.p>
         </motion.div>
 
-        {/* 6-image single-row horizontal grid */}
+        {/* 6 images: 2 columns on phones, 3 on tablets, single row on laptops */}
         <motion.div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(6, 1fr)',
-            gap: '12px',
-          }}
+          className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"
           variants={staggerContainer}
           initial="hidden"
           whileInView="visible"

@@ -86,7 +86,7 @@ export function AdminBookingDetailsModal({ bookingId, onClose }: AdminBookingDet
   return (
     <div style={{
       position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 1000,
-      display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px'
+      display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 'clamp(12px, 3vw, 24px)'
     }}>
       <div style={{
         background: '#fff', borderRadius: '24px', width: '100%', maxWidth: '800px',
@@ -95,7 +95,7 @@ export function AdminBookingDetailsModal({ bookingId, onClose }: AdminBookingDet
       }}>
         {/* Header */}
         <div style={{
-          padding: '24px 32px', borderBottom: '1px solid #E5E7EB',
+          padding: 'clamp(16px, 3vw, 24px) clamp(20px, 4vw, 32px)', borderBottom: '1px solid #E5E7EB',
           display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#F9FAFB'
         }}>
           <div>
@@ -115,7 +115,7 @@ export function AdminBookingDetailsModal({ bookingId, onClose }: AdminBookingDet
         </div>
 
         {/* Body */}
-        <div style={{ padding: '32px', overflowY: 'auto', flex: 1 }} className="space-y-8">
+        <div style={{ padding: 'clamp(20px, 4vw, 32px)', overflowY: 'auto', flex: 1 }} className="space-y-8">
           {isLoading ? (
             <div className="flex justify-center py-12"><Loader2 className="animate-spin text-gray-400 w-8 h-8" /></div>
           ) : isError || !booking ? (
@@ -224,11 +224,11 @@ export function AdminBookingDetailsModal({ bookingId, onClose }: AdminBookingDet
 
         {/* Footer Actions */}
         <div style={{
-          padding: '20px 32px', borderTop: '1px solid #E5E7EB', background: '#F9FAFB',
-          display: 'flex', justifyContent: 'space-between', alignItems: 'center'
+          padding: '20px clamp(20px, 4vw, 32px)', borderTop: '1px solid #E5E7EB', background: '#F9FAFB',
+          display: 'flex', flexWrap: 'wrap', gap: '12px', justifyContent: 'space-between', alignItems: 'center'
         }}>
           {/* Admin Override controls */}
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <select 
               className="h-10 rounded-lg border border-gray-300 bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               value={statusUpdate || ''}

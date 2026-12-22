@@ -26,7 +26,7 @@ export function AdminDashboardPage() {
   return (
     <>
       {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '8px' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '8px' }}>
         <div>
           <h1 style={{ fontSize: '1.8rem', fontWeight: 800, color: '#1C2B3A', margin: '0 0 4px', fontFamily: 'var(--font-display)', letterSpacing: '-0.02em' }}>
             Dashboard
@@ -65,7 +65,7 @@ export function AdminDashboardPage() {
       </div>
 
       {/* Stats Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '24px' }}>
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 md:gap-6">
         <AdminStatCard 
           icon={<Wallet style={{ width: 20, height: 20, color: '#F59E0B' }} />}
           iconBgColor="#FEF3C7"
@@ -97,24 +97,24 @@ export function AdminDashboardPage() {
       </div>
 
       {/* Main Charts Row */}
-      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '24px' }}>
+      <div className="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-6">
         <RevenueChart data={data?.revenueTimeline || []} />
         <CategoryChart data={data?.trekCategories || []} />
       </div>
 
       {/* Bookings Bar Chart Row */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '24px' }}>
+      <div className="grid grid-cols-1 gap-6">
         <BookingsChart data={data?.monthlyBookings || []} />
       </div>
 
       {/* Widgets Row */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <RecentBookingsWidget bookings={data?.recentBookings || []} />
         <RecentActivityWidget activities={data?.recentActivity || []} />
       </div>
 
       {/* Full width table */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '24px' }}>
+      <div className="grid grid-cols-1 gap-6">
         <UpcomingBatchesWidget batches={data?.upcomingBatches || []} />
       </div>
     </>

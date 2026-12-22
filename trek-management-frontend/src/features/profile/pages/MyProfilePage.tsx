@@ -26,11 +26,10 @@ export function MyProfilePage() {
     <div style={{ display: 'flex', gap: '32px', alignItems: 'flex-start', flexWrap: 'wrap' }}>
       
       {/* Left Column: Avatar & Summary Card */}
-      <div className="bg-card text-card-foreground border border-border shadow-sm" style={{
+      <div className="bg-card text-card-foreground border border-border shadow-sm lg:max-w-[320px]" style={{
         borderRadius: '20px',
         padding: '32px 24px',
         width: '100%',
-        maxWidth: '320px',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
@@ -91,20 +90,20 @@ export function MyProfilePage() {
       {/* Right Column: Personal Information Card */}
       <div className="bg-card text-card-foreground border border-border shadow-sm" style={{
         borderRadius: '20px',
-        padding: '40px',
+        padding: 'clamp(20px, 5vw, 40px)',
         flex: 1,
-        minWidth: '350px'
+        minWidth: 'min(350px, 100%)'
       }}>
         <h3 className="text-foreground" style={{ fontSize: '1.2rem', fontWeight: 800, margin: '0 0 32px', fontFamily: 'inherit' }}>
           Personal Information
         </h3>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '32px', marginBottom: '40px' }}>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 md:gap-8 mb-10">
           <div>
             <div className="text-muted-foreground" style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '8px' }}>
               Full Name
             </div>
-            <div className="text-foreground" style={{ fontSize: '0.95rem', fontWeight: 700, fontFamily: 'inherit' }}>
+            <div className="text-foreground break-words min-w-0" style={{ fontSize: '0.95rem', fontWeight: 700, fontFamily: 'inherit' }}>
               {fullName}
             </div>
           </div>
@@ -113,7 +112,7 @@ export function MyProfilePage() {
             <div className="text-muted-foreground" style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '8px' }}>
               Phone
             </div>
-            <div className="text-foreground" style={{ fontSize: '0.95rem', fontWeight: 700, fontFamily: 'inherit' }}>
+            <div className="text-foreground break-words min-w-0" style={{ fontSize: '0.95rem', fontWeight: 700, fontFamily: 'inherit' }}>
               {user?.phone || 'N/A'}
             </div>
           </div>
@@ -122,7 +121,7 @@ export function MyProfilePage() {
             <div className="text-muted-foreground" style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '8px' }}>
               Email
             </div>
-            <div className="text-foreground" style={{ fontSize: '0.95rem', fontWeight: 700, fontFamily: 'inherit' }}>
+            <div className="text-foreground break-words min-w-0" style={{ fontSize: '0.95rem', fontWeight: 700, fontFamily: 'inherit' }}>
               {email}
             </div>
           </div>
@@ -131,7 +130,7 @@ export function MyProfilePage() {
             <div className="text-muted-foreground" style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '8px' }}>
               Date Of Birth
             </div>
-            <div className="text-foreground" style={{ fontSize: '0.95rem', fontWeight: 700, fontFamily: 'inherit' }}>
+            <div className="text-foreground break-words min-w-0" style={{ fontSize: '0.95rem', fontWeight: 700, fontFamily: 'inherit' }}>
               {formattedDob}
             </div>
           </div>
@@ -140,7 +139,7 @@ export function MyProfilePage() {
             <div className="text-muted-foreground" style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '8px' }}>
               City
             </div>
-            <div className="text-foreground" style={{ fontSize: '0.95rem', fontWeight: 700, fontFamily: 'inherit' }}>
+            <div className="text-foreground break-words min-w-0" style={{ fontSize: '0.95rem', fontWeight: 700, fontFamily: 'inherit' }}>
               {user?.city ? `${user.city}${user.state ? `, ${user.state}` : ''}` : 'N/A'}
             </div>
           </div>
@@ -149,7 +148,7 @@ export function MyProfilePage() {
             <div className="text-muted-foreground" style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '8px' }}>
               Emergency Contact
             </div>
-            <div className="text-foreground" style={{ fontSize: '0.95rem', fontWeight: 700, fontFamily: 'inherit' }}>
+            <div className="text-foreground break-words min-w-0" style={{ fontSize: '0.95rem', fontWeight: 700, fontFamily: 'inherit' }}>
               {user?.emergencyContactPhone || 'N/A'} {user?.emergencyContactName ? `(${user.emergencyContactName})` : ''}
             </div>
           </div>

@@ -29,7 +29,7 @@ export function TrekCard({ trek }: TrekCardProps) {
   return (
     <Link 
       to={toTrekDetail(trek.id)}
-      className="flex flex-col bg-card rounded-[20px] overflow-hidden shadow-[0_2px_12px_rgba(0,0,0,0.06)] border border-border group cursor-pointer transition-all duration-300 hover:shadow-[0_12px_32px_rgba(0,0,0,0.12)] hover:-translate-y-1.5"
+      className="flex flex-col max-lg:items-stretch bg-card rounded-[20px] overflow-hidden shadow-[0_2px_12px_rgba(0,0,0,0.06)] border border-border group cursor-pointer transition-all duration-300 hover:shadow-[0_12px_32px_rgba(0,0,0,0.12)] hover:-translate-y-1.5"
     >
       
       {/* Image Container */}

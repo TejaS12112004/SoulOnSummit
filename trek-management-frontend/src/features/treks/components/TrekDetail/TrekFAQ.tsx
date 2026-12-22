@@ -6,7 +6,7 @@ interface TrekFAQProps {
   faqs: FaqResponseDto[]
 }
 
-const cardClassName = "bg-card border border-border shadow-sm rounded-2xl p-7 md:p-8"
+const cardClassName = "bg-card border border-border shadow-sm rounded-2xl p-5 md:p-8"
 
 function FaqItem({
   item,

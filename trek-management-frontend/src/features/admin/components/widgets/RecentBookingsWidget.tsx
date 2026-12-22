@@ -29,7 +29,7 @@ export function RecentBookingsWidget({ bookings }: RecentBookingsWidgetProps) {
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
         {bookings.map((booking) => (
-          <div key={booking.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div key={booking.id} style={{ display: 'flex', gap: '12px', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
               <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#1C2B3A', fontFamily: 'inherit' }}>
                 {booking.user}

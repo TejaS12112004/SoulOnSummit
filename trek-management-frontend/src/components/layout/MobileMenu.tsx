@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Menu } from 'lucide-react';
-import { useLocation } from 'react-router-dom';
+import { LogOut, Menu, User } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Link } from 'react-router-dom';
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
@@ -10,7 +10,7 @@ import { Logo } from './Logo';
 import { NavLink } from './NavLink';
 import { LoginButton } from './AuthButtons';
 import { useAuth } from '@/hooks/useAuth';
-import { UserDropdown } from './UserDropdown';
+import { ROUTES } from '@/constants/routes';
 
 interface MobileMenuProps {
   isScrolled?: boolean;
@@ -18,14 +18,20 @@ interface MobileMenuProps {
 
 export function MobileMenu({ isScrolled = true }: MobileMenuProps) {
   const [open, setOpen] = useState(false);
-  const { isAuthenticated } = useAuth();
+  const { user, isAuthenticated, isAdmin, logout } = useAuth();
+  const navigate = useNavigate();
   const { pathname } = useLocation();
 
+  // Close the menu when the user navigates to another page
   useEffect(() => {
-    if (open) {
-      setOpen(false);
-    }
-  }, [pathname, open]);
+    setOpen(false);
+  }, [pathname]);
+
+  const handleLogout = async () => {
+    setOpen(false);
+    await logout();
+    navigate(ROUTES.LOGIN);
+  };
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -35,7 +41,7 @@ export function MobileMenu({ isScrolled = true }: MobileMenuProps) {
             variant="ghost"
             size="icon"
             className={cn(
-              "flex lg:hidden p-2 transition-colors duration-200",
+              "flex xl:hidden p-2 transition-colors duration-200",
               isScrolled ? "text-forest hover:bg-forest/10" : "text-white hover:bg-white/20"
             )} 
             aria-label="Open navigation menu"
@@ -46,7 +52,7 @@ export function MobileMenu({ isScrolled = true }: MobileMenuProps) {
       </SheetTrigger>
       
       {/* Right-side drawer as requested */}
-      <SheetContent side="right" className="w-[300px] sm:w-[380px] flex flex-col pt-12 px-6 pb-6 bg-background border-l border-border">
+      <SheetContent side="right" className="w-[300px] sm:w-[380px] flex flex-col overflow-y-auto pt-12 px-6 pb-6 bg-background border-l border-border">
         <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
 
         <div className="flex justify-between items-center mb-8">
@@ -68,7 +74,27 @@ export function MobileMenu({ isScrolled = true }: MobileMenuProps) {
 
         <div className="mt-auto flex flex-col gap-4">
           {isAuthenticated ? (
-            <UserDropdown />
+            <div className="flex flex-col border-t border-border pt-4">
+              <p className="text-sm font-semibold text-foreground truncate mb-1">
+                {user?.firstName} {user?.lastName}
+              </p>
+              <Link
+                to={isAdmin ? ROUTES.ADMIN : ROUTES.PROFILE}
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-3 text-base text-foreground"
+              >
+                <User className="w-5 h-5 text-muted-foreground" />
+                {isAdmin ? 'Admin Dashboard' : 'My Profile'}
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="flex items-center gap-3 text-base text-foreground"
+              >
+                <LogOut className="w-5 h-5 text-muted-foreground" />
+                Logout
+              </button>
+            </div>
           ) : (
             <div className="flex flex-col gap-3 w-full">
               <LoginButton isScrolled={true} onClick={() => setOpen(false)} />

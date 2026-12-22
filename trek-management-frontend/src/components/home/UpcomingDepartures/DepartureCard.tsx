@@ -55,11 +55,8 @@ export function DepartureCard({ departure, isLast }: DepartureCardProps) {
       tabIndex={0}
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleCardClick(); } }}
       aria-label={`${departure.trekTitle} departing ${departure.startDate}`}
+      className="grid grid-cols-2 gap-4 p-5 md:flex md:items-center md:px-7"
       style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: '16px',
-        padding: '20px 28px',
         marginBottom: isLast ? '0' : '10px',
         background: 'rgba(0,0,0,0.2)',
         border: '1px solid rgba(240,235,224,0.07)',
@@ -71,7 +68,7 @@ export function DepartureCard({ departure, isLast }: DepartureCardProps) {
       onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'rgba(0,0,0,0.2)'}
     >
       {/* Trek name + date — flex 2.5 */}
-      <div style={{ flex: '2.5', minWidth: '180px' }}>
+      <div className="col-span-2 md:flex-[2.5] md:min-w-[180px]">
         <div style={{
           fontFamily: 'var(--font-sans-custom)',
           fontWeight: 700,
@@ -95,12 +92,12 @@ export function DepartureCard({ departure, isLast }: DepartureCardProps) {
       </div>
 
       {/* Difficulty badge — flex 1 */}
-      <div style={{ flex: '1', minWidth: '90px' }}>
+      <div className="col-span-2 md:flex-1 md:min-w-[90px]">
         <DifficultyBadge difficulty={departure.difficulty} />
       </div>
 
       {/* Seats Left — flex 1 */}
-      <div style={{ flex: '1', minWidth: '90px' }}>
+      <div className="md:flex-1 md:min-w-[90px]">
         <div style={{ fontSize: '0.72rem', color: 'rgba(240,235,224,0.4)', fontFamily: 'var(--font-sans-custom)', marginBottom: '3px', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
           Seats Left
         </div>
@@ -115,7 +112,7 @@ export function DepartureCard({ departure, isLast }: DepartureCardProps) {
       </div>
 
       {/* Price — flex 1 */}
-      <div style={{ flex: '1', minWidth: '90px' }}>
+      <div className="md:flex-1 md:min-w-[90px]">
         <div style={{ fontSize: '0.72rem', color: 'rgba(240,235,224,0.4)', fontFamily: 'var(--font-sans-custom)', marginBottom: '3px', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
           From
         </div>
@@ -132,6 +129,7 @@ export function DepartureCard({ departure, isLast }: DepartureCardProps) {
       {/* Book Now */}
       <Button
         asChild
+        className="col-span-2 w-full justify-center md:w-auto"
         style={{
           background: '#F59E0B',
           color: '#1C2B3A',
@@ -146,7 +144,7 @@ export function DepartureCard({ departure, isLast }: DepartureCardProps) {
           flexShrink: 0,
         }}
       >
-        <Link to={`/booking?trek=${encodeURIComponent(departure.trekTitle)}`} onClick={(e) => e.stopPropagation()}>
+        <Link to={`/book/${departure.trekId}?batch=${departure.departureId}`} onClick={(e) => e.stopPropagation()}>
           Book Now
         </Link>
       </Button>

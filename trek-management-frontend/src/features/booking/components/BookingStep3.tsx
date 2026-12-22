@@ -47,7 +47,7 @@ export function BookingStep3({ primaryParticipant, updatePrimaryParticipant, onC
     <div style={{
       background: '#ffffff',
       borderRadius: '24px',
-      padding: '40px',
+      padding: 'clamp(20px, 5vw, 40px)',
       boxShadow: '0 2px 16px rgba(0,0,0,0.07)',
       display: 'flex',
       flexDirection: 'column',

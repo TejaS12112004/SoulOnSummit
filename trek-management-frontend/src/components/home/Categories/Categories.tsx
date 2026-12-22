@@ -11,7 +11,7 @@ export function Categories() {
   return (
     <section
       className="bg-muted"
-      style={{ padding: '96px 24px' }}
+      style={{ padding: 'clamp(56px, 10vw, 96px) 24px' }}
       aria-labelledby="categories-title"
     >
       <div className="container mx-auto">
@@ -54,20 +54,16 @@ export function Categories() {
           </motion.h2>
         </motion.div>
 
-        {/* 5-column landscape grid */}
+        {/* 2 columns on phones, 3 on tablets, 5 on laptops */}
         <motion.div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(5, 1fr)',
-            gap: '16px',
-          }}
+          className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-4"
           variants={staggerContainer}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: '-80px' }}
         >
           {CATEGORIES.map((cat) => (
-            <motion.div key={cat.href} variants={fadeInUp}>
+            <motion.div key={cat.href} variants={fadeInUp} className="max-md:last:odd:col-span-2">
               <CategoryCard category={cat} />
             </motion.div>
           ))}

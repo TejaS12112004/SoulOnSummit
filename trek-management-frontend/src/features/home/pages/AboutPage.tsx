@@ -240,7 +240,7 @@ export default function AboutPage() {
 
       {/* ── Story ── */}
       <section
-        style={{ background: 'var(--color-beige)', padding: '96px 24px' }}
+        style={{ background: 'var(--color-beige)', padding: 'clamp(56px, 10vw, 96px) 24px' }}
         aria-labelledby="story-title"
       >
         <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
@@ -464,7 +464,7 @@ export default function AboutPage() {
 
       {/* ── Values ── */}
       <section
-        style={{ background: '#0D2B1F', padding: '96px 24px' }}
+        style={{ background: '#0D2B1F', padding: 'clamp(56px, 10vw, 96px) 24px' }}
         aria-labelledby="values-title"
       >
         <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
@@ -577,7 +577,7 @@ export default function AboutPage() {
       <section
         style={{
           background: 'linear-gradient(135deg, #1F4D3A 0%, #0D2B1F 100%)',
-          padding: '96px 24px',
+          padding: 'clamp(56px, 10vw, 96px) 24px',
           textAlign: 'center',
         }}
         aria-labelledby="cta-title"

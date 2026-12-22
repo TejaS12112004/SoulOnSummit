@@ -21,7 +21,7 @@ export function UpcomingDepartures() {
 
   return (
     <section
-      style={{ background: '#163629', padding: '88px 24px 96px' }}
+      style={{ background: '#163629', padding: 'clamp(56px, 9vw, 88px) 24px clamp(56px, 10vw, 96px)' }}
       aria-labelledby="upcoming-departures-title"
     >
       <div style={{ maxWidth: '1000px', margin: '0 auto' }}>

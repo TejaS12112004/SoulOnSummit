@@ -8,14 +8,13 @@ interface RevenueChartProps {
 
 export function RevenueChart({ data }: RevenueChartProps) {
   return (
-    <div style={{
+    <div className="lg:col-span-2" style={{
       background: '#fff',
       borderRadius: '16px',
       padding: '24px',
-      boxShadow: '0 1px 4px rgba(0,0,0,0.03)',
-      gridColumn: 'span 2'
+      boxShadow: '0 1px 4px rgba(0,0,0,0.03)'
     }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '24px' }}>
         <h2 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#1C2B3A', margin: 0, fontFamily: 'inherit' }}>
           Revenue & Bookings
         </h2>

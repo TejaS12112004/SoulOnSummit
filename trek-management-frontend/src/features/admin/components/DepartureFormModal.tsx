@@ -9,14 +9,33 @@ import adminTrekService from '@/services/adminTrekService';
 import type { DepartureResponse, CreateDepartureRequest } from '@/types/trek';
 import { useQueryClient } from '@tanstack/react-query';
 
+// Mirrors the backend's seat limit (CreateDepartureRequest / UpdateDepartureRequest)
+const MAX_SEATS = 50;
+
+const optionalNumber = (v: unknown) => (v === '' || v == null ? undefined : Number(v));
+
 const departureSchema = z.object({
   startDate: z.string().min(1, 'Start date is required'),
   endDate: z.string().min(1, 'End date is required'),
   registrationDeadline: z.string().min(1, 'Registration deadline is required'),
   price: z.number().min(0, 'Price must be non-negative'),
   discountPrice: z.number().min(0, 'Discount price must be non-negative').optional().or(z.literal(0)),
-  totalSeats: z.number().min(1, 'Total seats must be at least 1'),
-  availableSeats: z.number().min(0).optional(),
+  totalSeats: z.number().min(1, 'Total seats must be at least 1').max(MAX_SEATS, `Total seats cannot exceed ${MAX_SEATS}`),
+  availableSeats: z.number().min(0, 'Available seats must be non-negative').optional(),
+}).superRefine((data, ctx) => {
+  // Dates are ISO yyyy-mm-dd strings, so string comparison is chronological
+  if (data.startDate && data.endDate && data.endDate <= data.startDate) {
+    ctx.addIssue({ code: 'custom', path: ['endDate'], message: 'End date must be after start date' });
+  }
+  if (data.startDate && data.registrationDeadline && data.registrationDeadline >= data.startDate) {
+    ctx.addIssue({ code: 'custom', path: ['registrationDeadline'], message: 'Registration deadline must be before start date' });
+  }
+  if (data.discountPrice !== undefined && data.discountPrice > data.price) {
+    ctx.addIssue({ code: 'custom', path: ['discountPrice'], message: 'Discount price cannot exceed price' });
+  }
+  if (data.availableSeats !== undefined && data.availableSeats > data.totalSeats) {
+    ctx.addIssue({ code: 'custom', path: ['availableSeats'], message: 'Available seats cannot exceed total seats' });
+  }
 });
 
 type DepartureFormValues = z.infer<typeof departureSchema>;
@@ -87,19 +106,21 @@ export function DepartureFormModal({ trekId, isOpen, onClose, departure }: Depar
       onClose();
     } catch (error: any) {
       console.error(error);
-      toast.error(error?.response?.data?.message || 'Failed to save departure');
+      // apiClient rejects with a normalized ApiError, not an AxiosError
+      const fieldError = (Object.values(error?.errors ?? {})[0] as { message?: string } | undefined)?.message;
+      toast.error(fieldError || error?.message || 'Failed to save departure');
     }
   };
 
   return isOpen ? (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
-      <div className="bg-white rounded-xl shadow-lg w-full max-w-[500px] overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+      <div className="bg-white rounded-xl shadow-lg w-full max-w-[500px] max-h-[90dvh] overflow-y-auto">
         <div className="px-6 py-4 border-b border-gray-200">
           <h2 className="text-xl font-semibold">{isEditMode ? 'Edit Departure' : 'Add New Departure'}</h2>
         </div>
         
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 px-6 py-4">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
               <label className="text-sm font-medium">Start Date <span className="text-red-500">*</span></label>
               <Input type="date" {...form.register('startDate')} />
@@ -119,7 +140,7 @@ export function DepartureFormModal({ trekId, isOpen, onClose, departure }: Depar
             {form.formState.errors.registrationDeadline && <p className="text-xs text-red-500">{form.formState.errors.registrationDeadline.message}</p>}
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
               <label className="text-sm font-medium">Price (INR) <span className="text-red-500">*</span></label>
               <Input type="number" step="0.01" {...form.register('price', { valueAsNumber: true })} />
@@ -128,21 +149,23 @@ export function DepartureFormModal({ trekId, isOpen, onClose, departure }: Depar
             
             <div className="space-y-2">
               <label className="text-sm font-medium">Discount Price (INR)</label>
-              <Input type="number" step="0.01" {...form.register('discountPrice', { valueAsNumber: true, setValueAs: (v) => v === '' ? undefined : Number(v) })} />
+              <Input type="number" step="0.01" {...form.register('discountPrice', { setValueAs: optionalNumber })} />
               {form.formState.errors.discountPrice && <p className="text-xs text-red-500">{form.formState.errors.discountPrice.message}</p>}
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
               <label className="text-sm font-medium">Total Seats <span className="text-red-500">*</span></label>
               <Input type="number" {...form.register('totalSeats', { valueAsNumber: true })} />
               {form.formState.errors.totalSeats && <p className="text-xs text-red-500">{form.formState.errors.totalSeats.message}</p>}
+              <p className="text-xs text-gray-500">Maximum {MAX_SEATS} per batch</p>
             </div>
             
             <div className="space-y-2">
               <label className="text-sm font-medium">Available Seats</label>
-              <Input type="number" {...form.register('availableSeats', { valueAsNumber: true, setValueAs: (v) => v === '' ? undefined : Number(v) })} />
+              <Input type="number" {...form.register('availableSeats', { setValueAs: optionalNumber })} />
+              {form.formState.errors.availableSeats && <p className="text-xs text-red-500">{form.formState.errors.availableSeats.message}</p>}
               <p className="text-xs text-gray-500">Leave empty to use Total Seats</p>
             </div>
           </div>

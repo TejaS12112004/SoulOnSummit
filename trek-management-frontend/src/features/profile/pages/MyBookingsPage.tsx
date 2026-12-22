@@ -66,7 +66,7 @@ export function MyBookingsPage() {
             const statusStyle = getStatusStyle(booking.status);
             return (
               <div key={booking.id} className="bg-card border border-border shadow-sm rounded-2xl p-4 md:p-6">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                   {/* Trek info */}
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="bg-muted border border-border rounded-lg overflow-hidden flex-shrink-0" style={{ width: '52px', height: '40px' }}>

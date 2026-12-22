@@ -37,7 +37,7 @@ export function BookingStep1({
     <div style={{
       background: '#ffffff',
       borderRadius: '24px',
-      padding: '40px',
+      padding: 'clamp(20px, 5vw, 40px)',
       boxShadow: '0 2px 16px rgba(0,0,0,0.07)',
       display: 'flex',
       flexDirection: 'column',
@@ -163,6 +163,8 @@ export function BookingStep1({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
+        flexWrap: 'wrap',
+        gap: '12px',
         marginBottom: '28px',
       }}>
         <span style={{ fontWeight: 600, fontSize: '14px', color: '#0F172A', fontFamily: "'Poppins', system-ui, sans-serif" }}>
@@ -205,7 +207,7 @@ export function BookingStep1({
               {travellers}
             </span>
             <button
-              onClick={() => setTravellers(Math.min(12, travellers + 1))}
+              onClick={() => setTravellers(Math.min(50, travellers + 1))}
               style={{
                 width: '38px',
                 height: '38px',
@@ -223,7 +225,7 @@ export function BookingStep1({
             </button>
           </div>
           <span style={{ fontSize: '12px', color: '#94A3B8', whiteSpace: 'nowrap', fontFamily: "'Poppins', system-ui, sans-serif" }}>
-            Max 12 per batch
+            Max 50 per batch
           </span>
         </div>
       </div>

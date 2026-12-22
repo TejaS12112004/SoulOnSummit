@@ -114,7 +114,7 @@ export const WHY_CHOOSE_US_FEATURES: Feature[] = [
     icon: MapPin,
     emoji: "👥",
     title: "Small Groups",
-    desc: "Maximum 12 trekkers per batch for a personal, immersive experience."
+    desc: "Maximum 50 trekkers per batch for a personal, immersive experience."
   },
   {
     icon: MessageCircle,

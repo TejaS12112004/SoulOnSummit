@@ -53,7 +53,7 @@ export function Navbar() {
         </div>
 
         <nav
-          className="hidden lg:flex flex-1 justify-center items-center gap-8"
+          className="hidden xl:flex flex-1 justify-center items-center gap-8"
           aria-label="Primary"
         >
           {NAV_ITEMS.map((item) => (
@@ -62,7 +62,7 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-3 shrink-0">
-          <div className="hidden lg:flex items-center gap-6">
+          <div className="hidden xl:flex items-center gap-6">
             <div className={cn("flex items-center gap-1.5 font-medium transition-colors", solid ? "text-foreground" : "text-white/90")}>
               <Phone className="w-4 h-4 text-accent" />
               <a href={`tel:${supportPhone}`} className="hover:text-accent transition-colors text-sm font-sans tracking-wide">
