@@ -1,5 +1,6 @@
 import { Check, X } from 'lucide-react'
 import type { TrekResponseDto } from '@/types/api'
+import { trekListItems } from '@/utils/textToList'
 
 interface TrekInclusionsExclusionsProps {
   trek: TrekResponseDto
@@ -10,8 +11,8 @@ const cardClassName = "bg-card border border-border shadow-sm rounded-2xl p-6 md
 const emptyTextClassName = "text-muted-foreground text-[0.88rem] mt-4 font-inherit"
 
 export function TrekInclusionsExclusions({ trek }: TrekInclusionsExclusionsProps) {
-  const inclusions = trek.inclusions ?? []
-  const exclusions = trek.exclusions ?? []
+  const inclusions = trekListItems(trek.included, trek.inclusions)
+  const exclusions = trekListItems(trek.excluded, trek.exclusions)
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -23,10 +24,10 @@ export function TrekInclusionsExclusions({ trek }: TrekInclusionsExclusionsProps
         </h2>
         {inclusions.length > 0 ? (
           <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            {inclusions.map((item) => (
-              <li key={item.id} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
+            {inclusions.map((item, index) => (
+              <li key={index} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
                 <Check style={{ width: 15, height: 15, color: '#1F4D3A', flexShrink: 0, marginTop: '2px' }} />
-                <span className="text-muted-foreground" style={{ fontSize: '0.88rem', lineHeight: 1.5, fontFamily: 'inherit' }}>{item.title}</span>
+                <span className="text-muted-foreground" style={{ fontSize: '0.88rem', lineHeight: 1.5, fontFamily: 'inherit' }}>{item}</span>
               </li>
             ))}
           </ul>
@@ -43,10 +44,10 @@ export function TrekInclusionsExclusions({ trek }: TrekInclusionsExclusionsProps
         </h2>
         {exclusions.length > 0 ? (
           <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            {exclusions.map((item) => (
-              <li key={item.id} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
+            {exclusions.map((item, index) => (
+              <li key={index} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
                 <X style={{ width: 15, height: 15, color: '#EF4444', flexShrink: 0, marginTop: '2px' }} />
-                <span className="text-muted-foreground" style={{ fontSize: '0.88rem', lineHeight: 1.5, fontFamily: 'inherit' }}>{item.title}</span>
+                <span className="text-muted-foreground" style={{ fontSize: '0.88rem', lineHeight: 1.5, fontFamily: 'inherit' }}>{item}</span>
               </li>
             ))}
           </ul>

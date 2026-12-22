@@ -11,7 +11,9 @@ import type {
   TrekFilterRequest,
   DepartureResponse,
   CreateDepartureRequest,
-  UpdateDepartureRequest
+  UpdateDepartureRequest,
+  HighlightRequest,
+  FaqRequest
 } from '@/types/trek';
 
 class AdminTrekService {
@@ -67,6 +69,34 @@ class AdminTrekService {
 
   async deleteItineraryDay(dayId: string): Promise<void> {
     await apiClient.delete(`/admin/itinerary/${dayId}`);
+  }
+
+  // ── HIGHLIGHT MANAGEMENT ──────────────────────────────────────────────────
+
+  async createHighlight(trekId: string, data: HighlightRequest): Promise<void> {
+    await apiClient.post(`/admin/treks/${trekId}/highlights`, data);
+  }
+
+  async updateHighlight(highlightId: string, data: HighlightRequest): Promise<void> {
+    await apiClient.put(`/admin/highlights/${highlightId}`, data);
+  }
+
+  async deleteHighlight(highlightId: string): Promise<void> {
+    await apiClient.delete(`/admin/highlights/${highlightId}`);
+  }
+
+  // ── FAQ MANAGEMENT ────────────────────────────────────────────────────────
+
+  async createFaq(trekId: string, data: FaqRequest): Promise<void> {
+    await apiClient.post(`/admin/treks/${trekId}/faqs`, data);
+  }
+
+  async updateFaq(faqId: string, data: FaqRequest): Promise<void> {
+    await apiClient.put(`/admin/faqs/${faqId}`, data);
+  }
+
+  async deleteFaq(faqId: string): Promise<void> {
+    await apiClient.delete(`/admin/faqs/${faqId}`);
   }
 
   // ── DEPARTURE MANAGEMENT ──────────────────────────────────────────────────

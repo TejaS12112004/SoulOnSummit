@@ -99,6 +99,32 @@ export interface CreateDepartureRequest {
 
 export interface UpdateDepartureRequest extends Partial<CreateDepartureRequest> {}
 
+export interface HighlightResponse {
+  id: string;
+  title: string;
+  description?: string;
+  displayOrder: number;
+}
+
+export interface HighlightRequest {
+  title: string;
+  description?: string;
+  displayOrder: number;
+}
+
+export interface FaqResponse {
+  id: string;
+  question: string;
+  answer: string;
+  displayOrder: number;
+}
+
+export interface FaqRequest {
+  question: string;
+  answer: string;
+  displayOrder: number;
+}
+
 export interface TrekResponse {
   id: string;
   title: string;
@@ -127,9 +153,9 @@ export interface TrekResponse {
   active: boolean;
   
   images?: any[];
-  faqs?: any[];
+  faqs?: FaqResponse[];
   itineraryDays?: ItineraryDayResponse[];
-  highlights?: any[];
+  highlights?: HighlightResponse[];
   inclusions?: any[];
   exclusions?: any[];
   packingItems?: any[];

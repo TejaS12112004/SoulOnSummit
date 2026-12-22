@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useTrekDetail } from '@/hooks/useTrekDetail'
 import { QueryErrorState } from '@/components/ui/QueryErrorState'
+import { trekListItems } from '@/utils/textToList'
 
 import { TrekDetailHero } from '../components/TrekDetail/TrekDetailHero'
 import { TrekOverview } from '../components/TrekDetail/TrekOverview'
@@ -60,7 +61,7 @@ export default function TrekDetailPage() {
             <TrekHighlights highlights={trek.highlights} />
             <TrekItinerary trek={trek} />
             <TrekInclusionsExclusions trek={trek} />
-            <TrekThingsToCarry items={trek.packingItems} />
+            <TrekThingsToCarry items={trekListItems(trek.thingsToCarry, trek.packingItems)} />
             <TrekAvailableBatches
               trek={trek}
               selectedBatchId={selectedBatchId}

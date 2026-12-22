@@ -1,7 +1,6 @@
-import type { PackingItemResponseDto } from '@/types/api'
 
 interface TrekThingsToCarryProps {
-  items: PackingItemResponseDto[]
+  items: string[]
 }
 
 const cardClassName = "bg-card border border-border shadow-sm rounded-2xl p-5 md:p-8"
@@ -15,11 +14,11 @@ export function TrekThingsToCarry({ items }: TrekThingsToCarryProps) {
 
       {items && items.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-2.5">
-          {items.map((item) => (
-            <div key={item.id} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
+          {items.map((item, index) => (
+            <div key={index} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
               <span style={{ marginTop: '7px', width: '6px', height: '6px', borderRadius: '50%', background: '#F59E0B', flexShrink: 0 }} />
               <span className="text-muted-foreground" style={{ fontSize: '0.88rem', lineHeight: 1.5, fontFamily: 'inherit' }}>
-                {item.title}
+                {item}
               </span>
             </div>
           ))}

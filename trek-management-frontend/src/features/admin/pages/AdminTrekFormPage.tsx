@@ -12,6 +12,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
 import { AdminTrekDeparturesSection } from '../components/AdminTrekDeparturesSection';
 
+// Blank optional number inputs must become undefined; NaN would silently block saving
+const optionalNumber = (v: unknown) => (v === '' || v == null || Number.isNaN(v) ? undefined : Number(v));
+
 const trekSchema = z.object({
   title: z.string().min(1, "Title is required").max(255),
   subtitle: z.string().max(255).optional(),
@@ -33,6 +36,18 @@ const trekSchema = z.object({
   thingsToCarry: z.string().optional(),
   cancellationPolicy: z.string().optional(),
   
+  highlights: z.array(z.object({
+    id: z.string().optional(), // Existing ID for updates
+    title: z.string().trim().min(1, "Highlight is required").max(255),
+    description: z.string().optional(),
+  })).optional(),
+
+  faqs: z.array(z.object({
+    id: z.string().optional(), // Existing ID for updates
+    question: z.string().trim().min(1, "Question is required"),
+    answer: z.string().trim().min(1, "Answer is required"),
+  })).optional(),
+
   itineraryDays: z.array(z.object({
     id: z.string().optional(), // Existing ID for updates
     dayNumber: z.number().min(1),
@@ -70,6 +85,8 @@ export function AdminTrekFormPage() {
     defaultValues: {
       difficulty: 'MODERATE',
       durationDays: 1,
+      highlights: [],
+      faqs: [],
       itineraryDays: []
     }
   });
@@ -77,6 +94,19 @@ export function AdminTrekFormPage() {
   const { fields: itineraryFields, append: appendItinerary, remove: removeItinerary } = useFieldArray({
     control: form.control,
     name: "itineraryDays"
+  });
+
+  // keyName avoids clashing with the database id stored on each item
+  const { fields: highlightsFields, append: appendHighlight, remove: removeHighlight } = useFieldArray({
+    control: form.control,
+    name: "highlights",
+    keyName: "key"
+  });
+
+  const { fields: faqsFields, append: appendFaq, remove: removeFaq } = useFieldArray({
+    control: form.control,
+    name: "faqs",
+    keyName: "key"
   });
 
   useEffect(() => {
@@ -87,6 +117,8 @@ export function AdminTrekFormPage() {
         maxAltitude: initialTrek.maxAltitude || undefined,
         latitude: initialTrek.latitude || undefined,
         longitude: initialTrek.longitude || undefined,
+        highlights: initialTrek.highlights?.map(({ id, title, description }) => ({ id, title, description })) || [],
+        faqs: initialTrek.faqs?.map(({ id, question, answer }) => ({ id, question, answer })) || [],
         itineraryDays: initialTrek.itineraryDays?.map(day => ({
           ...day,
           distanceKm: day.distanceKm || undefined,
@@ -217,6 +249,38 @@ export function AdminTrekFormPage() {
         }
       }
 
+      // 4. Highlights
+      const highlights = data.highlights || [];
+      for (const prev of initialTrek?.highlights || []) {
+        if (!highlights.some(h => h.id === prev.id)) {
+          await adminTrekService.deleteHighlight(prev.id);
+        }
+      }
+      for (const [displayOrder, { id: highlightId, title, description }] of highlights.entries()) {
+        const payload = { title, description, displayOrder };
+        if (highlightId) {
+          await adminTrekService.updateHighlight(highlightId, payload);
+        } else {
+          await adminTrekService.createHighlight(trekId!, payload);
+        }
+      }
+
+      // 5. FAQs
+      const faqs = data.faqs || [];
+      for (const prev of initialTrek?.faqs || []) {
+        if (!faqs.some(f => f.id === prev.id)) {
+          await adminTrekService.deleteFaq(prev.id);
+        }
+      }
+      for (const [displayOrder, { id: faqId, question, answer }] of faqs.entries()) {
+        const payload = { question, answer, displayOrder };
+        if (faqId) {
+          await adminTrekService.updateFaq(faqId, payload);
+        } else {
+          await adminTrekService.createFaq(trekId!, payload);
+        }
+      }
+
       toast.success(isEditMode ? 'Trek updated successfully' : 'Trek created successfully');
       queryClient.invalidateQueries({ queryKey: ['adminTreks'] });
       queryClient.invalidateQueries({ queryKey: ['treks'] });
@@ -250,7 +314,7 @@ export function AdminTrekFormPage() {
         </div>
       </div>
 
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+      <form onSubmit={form.handleSubmit(onSubmit, () => toast.error('Please fix the highlighted fields before saving'))} className="space-y-8">
         {/* A. BASIC INFORMATION */}
         <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 space-y-4">
           <h2 className="text-xl font-semibold text-gray-900 border-b pb-2">Basic Information</h2>
@@ -295,11 +359,11 @@ export function AdminTrekFormPage() {
             </div>
             <div className="space-y-2">
               <label className="text-sm font-medium">Latitude</label>
-              <Input type="number" step="0.000001" {...form.register('latitude', { valueAsNumber: true })} />
+              <Input type="number" step="0.000001" {...form.register('latitude', { setValueAs: optionalNumber })} />
             </div>
             <div className="space-y-2">
               <label className="text-sm font-medium">Longitude</label>
-              <Input type="number" step="0.000001" {...form.register('longitude', { valueAsNumber: true })} />
+              <Input type="number" step="0.000001" {...form.register('longitude', { setValueAs: optionalNumber })} />
             </div>
           </div>
         </div>
@@ -327,11 +391,11 @@ export function AdminTrekFormPage() {
             </div>
             <div className="space-y-2">
               <label className="text-sm font-medium">Distance (km)</label>
-              <Input type="number" step="0.1" {...form.register('distanceKm', { valueAsNumber: true })} />
+              <Input type="number" step="0.1" {...form.register('distanceKm', { setValueAs: optionalNumber })} />
             </div>
             <div className="space-y-2">
               <label className="text-sm font-medium">Max Altitude (m)</label>
-              <Input type="number" {...form.register('maxAltitude', { valueAsNumber: true })} />
+              <Input type="number" {...form.register('maxAltitude', { setValueAs: optionalNumber })} />
             </div>
             <div className="space-y-2">
               <label className="text-sm font-medium">Pickup Point</label>
@@ -399,15 +463,15 @@ export function AdminTrekFormPage() {
           <div className="grid grid-cols-1 gap-4">
             <div className="space-y-2">
               <label className="text-sm font-medium">Included</label>
-              <Textarea {...form.register('included')} rows={3} placeholder="What's included in the price..." />
+              <Textarea {...form.register('included')} rows={3} placeholder={"One item per line, e.g.\nAll meals\nCamping tents\nCertified guide"} />
             </div>
             <div className="space-y-2">
               <label className="text-sm font-medium">Excluded</label>
-              <Textarea {...form.register('excluded')} rows={3} placeholder="What's excluded..." />
+              <Textarea {...form.register('excluded')} rows={3} placeholder={"One item per line, e.g.\nTravel insurance\nPersonal expenses"} />
             </div>
             <div className="space-y-2">
               <label className="text-sm font-medium">Things to Carry</label>
-              <Textarea {...form.register('thingsToCarry')} rows={3} placeholder="Required packing items..." />
+              <Textarea {...form.register('thingsToCarry')} rows={3} placeholder={"One item per line, e.g.\nWarm jacket\nTrekking shoes"} />
             </div>
             <div className="space-y-2">
               <label className="text-sm font-medium">Cancellation Policy</label>
@@ -416,7 +480,95 @@ export function AdminTrekFormPage() {
           </div>
         </div>
 
-        {/* E. ITINERARY DAYS */}
+        {/* E. HIGHLIGHTS */}
+        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 space-y-4">
+          <div className="flex flex-wrap gap-3 justify-between items-center border-b pb-2">
+            <div>
+              <h2 className="text-xl font-semibold text-gray-900">Trek Highlights</h2>
+              <p className="text-sm text-gray-500">Shown as a checklist on the trek page.</p>
+            </div>
+            <Button type="button" variant="outline" size="sm" onClick={() => appendHighlight({ title: '', description: '' })}>
+              <Plus className="w-4 h-4 mr-2" /> Add Highlight
+            </Button>
+          </div>
+
+          {highlightsFields.length === 0 && (
+            <p className="text-gray-500 text-sm text-center py-4">No highlights added yet.</p>
+          )}
+
+          {highlightsFields.map((field, index) => (
+            <div key={field.key} className="p-4 border rounded-lg bg-gray-50 flex items-start gap-3">
+              <div className="flex-1 min-w-0 space-y-3">
+                <div className="space-y-2">
+                  <label className="text-xs font-medium">Highlight <span className="text-red-500">*</span></label>
+                  <Input {...form.register(`highlights.${index}.title`)} placeholder="e.g. Sunrise from the summit" />
+                  {form.formState.errors.highlights?.[index]?.title && <p className="text-xs text-red-500">{form.formState.errors.highlights[index]?.title?.message}</p>}
+                </div>
+                <div className="space-y-2">
+                  <label className="text-xs font-medium">Details (optional)</label>
+                  <Textarea {...form.register(`highlights.${index}.description`)} rows={2} placeholder="A short explanation..." />
+                  {form.formState.errors.highlights?.[index]?.description && <p className="text-xs text-red-500">{form.formState.errors.highlights[index]?.description?.message}</p>}
+                </div>
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                onClick={() => removeHighlight(index)}
+                aria-label="Remove highlight"
+              >
+                <Trash2 className="w-4 h-4" />
+              </Button>
+            </div>
+          ))}
+        </div>
+
+        {/* F. FAQS */}
+        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 space-y-4">
+          <div className="flex flex-wrap gap-3 justify-between items-center border-b pb-2">
+            <div>
+              <h2 className="text-xl font-semibold text-gray-900">FAQs</h2>
+              <p className="text-sm text-gray-500">Questions trekkers often ask about this trek.</p>
+            </div>
+            <Button type="button" variant="outline" size="sm" onClick={() => appendFaq({ question: '', answer: '' })}>
+              <Plus className="w-4 h-4 mr-2" /> Add FAQ
+            </Button>
+          </div>
+
+          {faqsFields.length === 0 && (
+            <p className="text-gray-500 text-sm text-center py-4">No FAQs added yet.</p>
+          )}
+
+          {faqsFields.map((field, index) => (
+            <div key={field.key} className="p-4 border rounded-lg bg-gray-50 flex items-start gap-3">
+              <div className="flex-1 min-w-0 space-y-3">
+                <div className="space-y-2">
+                  <label className="text-xs font-medium">Question <span className="text-red-500">*</span></label>
+                  <Input {...form.register(`faqs.${index}.question`)} placeholder="e.g. Is this trek suitable for beginners?" />
+                  {form.formState.errors.faqs?.[index]?.question && <p className="text-xs text-red-500">{form.formState.errors.faqs[index]?.question?.message}</p>}
+                </div>
+                <div className="space-y-2">
+                  <label className="text-xs font-medium">Answer *</label>
+                  <Textarea {...form.register(`faqs.${index}.answer`)} rows={2} placeholder="Write the answer..." />
+                  {form.formState.errors.faqs?.[index]?.answer && <p className="text-xs text-red-500">{form.formState.errors.faqs[index]?.answer?.message}</p>}
+                </div>
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                onClick={() => removeFaq(index)}
+                aria-label="Remove FAQ"
+              >
+                <Trash2 className="w-4 h-4" />
+              </Button>
+            </div>
+          ))}
+        </div>
+
+        {/* G. ITINERARY DAYS */}
         <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 space-y-4">
           <div className="flex justify-between items-center border-b pb-2">
             <h2 className="text-xl font-semibold text-gray-900">Itinerary Days</h2>
@@ -477,11 +629,11 @@ export function AdminTrekFormPage() {
                   </div>
                   <div className="md:col-span-3 space-y-2">
                     <label className="text-xs font-medium">Distance (km)</label>
-                    <Input type="number" step="0.1" {...form.register(`itineraryDays.${index}.distanceKm`, { valueAsNumber: true })} />
+                    <Input type="number" step="0.1" {...form.register(`itineraryDays.${index}.distanceKm`, { setValueAs: optionalNumber })} />
                   </div>
                   <div className="md:col-span-3 space-y-2">
                     <label className="text-xs font-medium">Duration (hrs)</label>
-                    <Input type="number" step="0.1" {...form.register(`itineraryDays.${index}.durationHours`, { valueAsNumber: true })} />
+                    <Input type="number" step="0.1" {...form.register(`itineraryDays.${index}.durationHours`, { setValueAs: optionalNumber })} />
                   </div>
                 </div>
               </div>

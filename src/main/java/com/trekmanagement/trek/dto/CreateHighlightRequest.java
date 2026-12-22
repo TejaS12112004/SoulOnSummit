@@ -9,10 +9,10 @@ import lombok.Setter;
 
 @Getter
 @Setter
-@Size
 public class CreateHighlightRequest {
 
     @NotBlank(message = "Title is required")
+    @Size(max = 255, message = "Title must be at most 255 characters")
     private String title;
 
     private String description;
