@@ -1,13 +1,13 @@
 package com.trekmanagement.trek;
 
 import com.trekmanagement.trek.dto.TrekFilterRequest;
+import com.trekmanagement.common.util.DateTimeUtils;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 import jakarta.persistence.criteria.Subquery;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.util.StringUtils;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -23,7 +23,8 @@ public final class TrekSpecification {
      * EXISTS subqueries, since these fields no longer exist on Trek.
      *
      * publicOnly = true  → enforces published=true, isActive=true,
-     *                       and existence of at least one active OPEN future departure.
+     *                       and existence of at least one active OPEN departure
+     *                       whose registration has not closed.
      * publicOnly = false → admin view; no departure existence required.
      */
     public static Specification<Trek> fromFilter(TrekFilterRequest filter, boolean publicOnly) {
@@ -100,8 +101,9 @@ public final class TrekSpecification {
                 depPredicates.add(cb.equal(dep.get("status"), DepartureStatus.OPEN));
 
                 if (publicOnly) {
-                    // Public listing: only future departures
-                    depPredicates.add(cb.greaterThan(dep.get("startDate"), LocalDate.now()));
+                    // Public listing: only departures still accepting registrations
+                    depPredicates.add(cb.greaterThanOrEqualTo(
+                        dep.get("registrationDeadline"), DateTimeUtils.todayInIndia()));
                 }
 
                 if (filter.getMinPrice() != null) {

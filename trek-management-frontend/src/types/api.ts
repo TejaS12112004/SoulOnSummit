@@ -220,8 +220,8 @@ export interface DepartureResponseDto {
   totalSeats: number;
   availableSeats: number;
   status: string;
-  isFillingFast: boolean;
-  isSoldOut: boolean;
+  fillingFast: boolean;
+  soldOut: boolean;
   active: boolean;
 }
 

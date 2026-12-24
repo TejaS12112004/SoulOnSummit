@@ -4,6 +4,7 @@ import com.trekmanagement.common.dto.PageResponse;
 import com.trekmanagement.common.exception.ConflictException;
 import com.trekmanagement.common.exception.ResourceNotFoundException;
 import com.trekmanagement.common.exception.ValidationException;
+import com.trekmanagement.common.util.DateTimeUtils;
 import com.trekmanagement.trek.dto.*;
 import com.trekmanagement.trek.HighlightMapper;
 import com.trekmanagement.trek.InclusionMapper;
@@ -85,7 +86,7 @@ public class TrekServiceImpl implements TrekService {
         Trek saved = trekRepository.save(trek);
         // Load current departures for the response
         List<TrekDeparture> departures =
-                departureRepository.findByTrekIdOrderByStartDateAsc(trekId);
+                departureRepository.findByTrekIdAndIsActiveTrueOrderByStartDateAsc(trekId);
         return buildTrekResponse(saved, departures);
     }
 
@@ -115,15 +116,15 @@ public class TrekServiceImpl implements TrekService {
                     "Trek cannot be published without a cover image");
         }
 
-        // Guard 2: at least one active OPEN future departure must exist
+        // Guard 2: at least one departure must still be accepting registrations
         boolean hasOpenDeparture =
-                departureRepository.existsByTrekIdAndStatusAndIsActiveTrueAndStartDateAfter(
-                        trekId, DepartureStatus.OPEN, LocalDate.now());
+                departureRepository.existsByTrekIdAndStatusAndIsActiveTrueAndRegistrationDeadlineGreaterThanEqual(
+                        trekId, DepartureStatus.OPEN, DateTimeUtils.todayInIndia());
 
         if (!hasOpenDeparture) {
             throw new ValidationException(
-                    "Trek cannot be published without at least one active upcoming departure. " +
-                    "Add a departure with status OPEN and a future start date first.");
+                    "Trek cannot be published without a departure that is open for registration. " +
+                    "Add an OPEN departure whose last registration date is today or later first.");
         }
 
         trekRepository.updatePublishedStatus(trekId, true);
@@ -152,7 +153,7 @@ public class TrekServiceImpl implements TrekService {
         Trek trek = trekRepository.findById(trekId)
                 .orElseThrow(() -> new ResourceNotFoundException("Trek", trekId));
         List<TrekDeparture> departures =
-                departureRepository.findByTrekIdOrderByStartDateAsc(trekId);
+                departureRepository.findByTrekIdAndIsActiveTrueOrderByStartDateAsc(trekId);
         return buildTrekResponse(trek, departures);
     }
 
@@ -173,11 +174,11 @@ public class TrekServiceImpl implements TrekService {
     public TrekResponse getPublicTrekById(UUID trekId) {
         Trek trek = trekRepository.findByIdAndPublishedTrueAndIsActiveTrue(trekId)
                 .orElseThrow(() -> new ResourceNotFoundException("Trek", trekId));
-        // Public: only OPEN future departures
+        // Public: only OPEN departures whose registration has not closed
         List<TrekDeparture> departures =
                 departureRepository
-                        .findByTrekIdAndStatusAndIsActiveTrueAndStartDateAfterOrderByStartDateAsc(
-                                trekId, DepartureStatus.OPEN, LocalDate.now());
+                        .findByTrekIdAndStatusAndIsActiveTrueAndRegistrationDeadlineGreaterThanEqualOrderByStartDateAsc(
+                                trekId, DepartureStatus.OPEN, DateTimeUtils.todayInIndia());
         return buildTrekResponse(trek, departures);
     }
 
@@ -273,14 +274,17 @@ public class TrekServiceImpl implements TrekService {
     private TrekSummaryResponse buildSummaryResponse(Trek trek, boolean publicView) {
         List<TrekDeparture> openFutureDepartures =
                 departureRepository
-                        .findByTrekIdAndStatusAndIsActiveTrueAndStartDateAfterOrderByStartDateAsc(
-                                trek.getId(), DepartureStatus.OPEN, LocalDate.now());
+                        .findByTrekIdAndStatusAndIsActiveTrueAndRegistrationDeadlineGreaterThanEqualOrderByStartDateAsc(
+                                trek.getId(), DepartureStatus.OPEN, DateTimeUtils.todayInIndia());
 
         BigDecimal lowestPrice             = computeLowestPrice(openFutureDepartures);
-        LocalDate  nextDepartureDate       = computeNextDepartureDate(openFutureDepartures);
-        Integer    nextAvailableSeats      = openFutureDepartures.isEmpty()
-                ? null
-                : openFutureDepartures.get(0).getAvailableSeats();
+        // Prefer the next batch that still has seats; 0 seats means every batch is full
+        TrekDeparture nextDeparture        = openFutureDepartures.stream()
+                .filter(d -> d.getAvailableSeats() > 0)
+                .findFirst()
+                .orElse(openFutureDepartures.isEmpty() ? null : openFutureDepartures.get(0));
+        LocalDate  nextDepartureDate       = nextDeparture != null ? nextDeparture.getStartDate() : null;
+        Integer    nextAvailableSeats      = nextDeparture != null ? nextDeparture.getAvailableSeats() : null;
 
         return TrekSummaryResponse.builder()
                 .id(trek.getId())

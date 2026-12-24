@@ -65,7 +65,7 @@ export function TrekCard({ trek }: TrekCardProps) {
               className="rounded-full text-[11px] font-bold tracking-wider uppercase bg-[#DC2626] text-white shadow-sm"
               style={{ padding: '6px 14px' }}
             >
-              Only {nextDepartureAvailableSeats} left!
+              {nextDepartureAvailableSeats === 0 ? 'Full' : `Only ${nextDepartureAvailableSeats} left!`}
             </span>
           </div>
         )}

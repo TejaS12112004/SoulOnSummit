@@ -5,12 +5,15 @@ import com.trekmanagement.common.dto.PageResponse;
 import com.trekmanagement.common.exception.ForbiddenException;
 import com.trekmanagement.common.exception.ResourceNotFoundException;
 import com.trekmanagement.common.exception.ValidationException;
+import com.trekmanagement.common.util.DateTimeUtils;
 import com.trekmanagement.notification.EmailNotificationService;
 import com.trekmanagement.payment.Payment;
 //import com.trekmanagement.payment.PaymentRepository;
 import com.trekmanagement.payment.PaymentService;
 import com.trekmanagement.payment.PaymentStatus;
 import com.trekmanagement.payment.dto.CreateBookingResponse;
+import com.trekmanagement.trek.DepartureStatus;
+import com.trekmanagement.trek.Trek;
 import com.trekmanagement.trek.TrekDeparture;
 import com.trekmanagement.trek.TrekDepartureRepository;
 import com.trekmanagement.user.User;
@@ -25,7 +28,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
@@ -55,22 +57,31 @@ public class BookingServiceImpl implements BookingService {
                 .orElseThrow(() -> new ResourceNotFoundException("Departure not found"));
 
         // 1. Validation
-        if (!departure.isActive() || !departure.getTrek().isActive()) {
-            throw new ValidationException("Trek or departure is inactive");
-        }
-        if (departure.getStartDate().isBefore(LocalDate.now())) {
-            throw new ValidationException("Cannot book a past departure");
-        }
-        if (LocalDate.now().isAfter(departure.getRegistrationDeadline())) {
+        // The last registration date itself is still bookable. The deadline is always
+        // before the start date, so this also rules out past departures.
+        if (DateTimeUtils.todayInIndia().isAfter(departure.getRegistrationDeadline())) {
             throw new ValidationException("Registration is closed for this departure");
+        }
+        Trek trek = departure.getTrek();
+        if (!departure.isActive() || departure.getStatus() != DepartureStatus.OPEN
+                || !trek.isActive() || !trek.isPublished()) {
+            throw new ValidationException("This departure is not open for booking");
         }
         if (request.getParticipants().isEmpty()) {
             throw new ValidationException("At least one participant is required");
         }
 
         int count = request.getParticipants().size();
+        int seatsLeft = departure.getAvailableSeats();
+        if (seatsLeft <= 0) {
+            throw new ValidationException("This departure is full");
+        }
+        if (count > seatsLeft) {
+            throw new ValidationException("Only " + seatsLeft + (seatsLeft == 1 ? " seat is" : " seats are")
+                    + " left for this departure");
+        }
 
-        // 2. Reserve seats (throws if insufficient)
+        // 2. Reserve seats (atomic; throws if someone else took them in the meantime)
         seatReservationService.reserve(departure.getId(), count);
 
         // 3. Create Booking

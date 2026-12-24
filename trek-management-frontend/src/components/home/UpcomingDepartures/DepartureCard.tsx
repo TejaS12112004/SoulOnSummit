@@ -107,7 +107,7 @@ export function DepartureCard({ departure, isLast }: DepartureCardProps) {
           color: isLowSeats ? '#F87171' : '#6EE7B7',
           fontFamily: 'var(--font-sans-custom)',
         }}>
-          {departure.availableSeats} seats
+          {departure.soldOut ? 'Full' : `${departure.availableSeats} ${departure.availableSeats === 1 ? 'seat' : 'seats'}`}
         </div>
       </div>
 
@@ -128,11 +128,12 @@ export function DepartureCard({ departure, isLast }: DepartureCardProps) {
 
       {/* Book Now */}
       <Button
-        asChild
+        asChild={!departure.soldOut}
+        disabled={departure.soldOut}
         className="col-span-2 w-full justify-center md:w-auto"
         style={{
-          background: '#F59E0B',
-          color: '#1C2B3A',
+          background: departure.soldOut ? '#6B7280' : '#F59E0B',
+          color: departure.soldOut ? '#ffffff' : '#1C2B3A',
           borderRadius: '10px',
           height: '44px',
           paddingLeft: '24px',
@@ -144,9 +145,11 @@ export function DepartureCard({ departure, isLast }: DepartureCardProps) {
           flexShrink: 0,
         }}
       >
-        <Link to={`/book/${departure.trekId}?batch=${departure.departureId}`} onClick={(e) => e.stopPropagation()}>
-          Book Now
-        </Link>
+        {departure.soldOut ? 'Full' : (
+          <Link to={`/book/${departure.trekId}?batch=${departure.departureId}`} onClick={(e) => e.stopPropagation()}>
+            Book Now
+          </Link>
+        )}
       </Button>
     </div>
   );

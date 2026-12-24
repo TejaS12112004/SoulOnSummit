@@ -13,6 +13,10 @@ interface BookingStep1Props {
   selectedBatchId: string | null;
   setSelectedBatchId: (id: string) => void;
   travellers: number;
+  /** Seats left in the selected batch; 0 when nothing bookable is selected */
+  seatsLeft: number;
+  /** Shown when the batch the visitor came for can no longer be booked */
+  notice?: string | null;
   setTravellers: (count: number) => void;
   onContinue: () => void;
   onBack: () => void;
@@ -23,10 +27,14 @@ export function BookingStep1({
   selectedBatchId,
   setSelectedBatchId,
   travellers,
+  seatsLeft,
+  notice,
   setTravellers,
   onContinue,
   onBack,
 }: BookingStep1Props) {
+  const canContinue = seatsLeft > 0 && travellers <= seatsLeft;
+  const canAddTraveller = travellers < seatsLeft;
   
   // Sort departures by date ascending
   const sortedDepartures = [...(departures || [])].sort(
@@ -62,6 +70,12 @@ export function BookingStep1({
         </p>
       </div>
 
+      {notice && (
+        <div role="alert" style={{ padding: '12px 16px', marginBottom: '16px', color: '#B91C1C', fontSize: '14px', fontWeight: 600, background: '#FEF2F2', borderRadius: '12px' }}>
+          {notice}
+        </div>
+      )}
+
       {/* Batch List */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '24px' }}>
         {sortedDepartures.length === 0 ? (
@@ -70,9 +84,9 @@ export function BookingStep1({
           </div>
         ) : (
           sortedDepartures.map((batch) => {
-            const isSelected = selectedBatchId === batch.id;
-            const isFillingFast = batch.isFillingFast;
-            const isSoldOut = batch.isSoldOut;
+            const isSelected = selectedBatchId === batch.id && !batch.soldOut;
+            const isFillingFast = batch.fillingFast;
+            const isSoldOut = batch.soldOut;
             const price = batch.discountPrice ?? batch.price;
             
             return (
@@ -126,15 +140,15 @@ export function BookingStep1({
                       </span>
                     </div>
                     <div style={{ fontSize: '12px', color: '#94A3B8', fontFamily: "'Poppins', system-ui, sans-serif" }}>
-                      {batch.availableSeats} seats remaining
+                      {isSoldOut ? 'No seats left' : `${batch.availableSeats} ${batch.availableSeats === 1 ? 'seat' : 'seats'} remaining`}
                     </div>
                   </div>
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
                   {isSoldOut ? (
-                    <span style={{ fontSize: '11px', fontWeight: 700, color: '#94A3B8', background: '#F1F5F9', padding: '3px 10px', borderRadius: '999px', fontFamily: "'Poppins', system-ui, sans-serif" }}>
-                      Sold Out
+                    <span style={{ fontSize: '11px', fontWeight: 700, color: '#B91C1C', background: '#FEE2E2', padding: '3px 10px', borderRadius: '999px', fontFamily: "'Poppins', system-ui, sans-serif" }}>
+                      Full
                     </span>
                   ) : isFillingFast ? (
                     <span style={{ fontSize: '11px', fontWeight: 700, color: '#DC2626', background: '#FEF2F2', padding: '3px 10px', borderRadius: '999px', fontFamily: "'Poppins', system-ui, sans-serif" }}>
@@ -181,6 +195,7 @@ export function BookingStep1({
           }}>
             <button
               onClick={() => setTravellers(Math.max(1, travellers - 1))}
+              aria-label="Remove traveller"
               style={{
                 width: '38px',
                 height: '38px',
@@ -207,14 +222,17 @@ export function BookingStep1({
               {travellers}
             </span>
             <button
-              onClick={() => setTravellers(Math.min(50, travellers + 1))}
+              onClick={() => canAddTraveller && setTravellers(travellers + 1)}
+              disabled={!canAddTraveller}
+              aria-label="Add traveller"
               style={{
                 width: '38px',
                 height: '38px',
                 border: 'none',
                 borderLeft: '1.5px solid #E2E8F0',
                 background: 'transparent',
-                cursor: 'pointer',
+                cursor: canAddTraveller ? 'pointer' : 'not-allowed',
+                opacity: canAddTraveller ? 1 : 0.4,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -225,7 +243,7 @@ export function BookingStep1({
             </button>
           </div>
           <span style={{ fontSize: '12px', color: '#94A3B8', whiteSpace: 'nowrap', fontFamily: "'Poppins', system-ui, sans-serif" }}>
-            Max 50 per batch
+            {seatsLeft > 0 ? `${seatsLeft} ${seatsLeft === 1 ? 'seat' : 'seats'} left` : 'Select a batch'}
           </span>
         </div>
       </div>
@@ -258,16 +276,16 @@ export function BookingStep1({
         </button>
         <button
           onClick={onContinue}
-          disabled={!selectedBatchId}
+          disabled={!canContinue}
           style={{
-            background: selectedBatchId ? '#F59E0B' : '#D1D5DB',
+            background: canContinue ? '#F59E0B' : '#D1D5DB',
             color: '#ffffff',
             border: 'none',
             borderRadius: '999px',
             padding: '12px 32px',
             fontWeight: 700,
             fontSize: '15px',
-            cursor: selectedBatchId ? 'pointer' : 'not-allowed',
+            cursor: canContinue ? 'pointer' : 'not-allowed',
             fontFamily: "'Poppins', system-ui, sans-serif",
             display: 'flex',
             alignItems: 'center',

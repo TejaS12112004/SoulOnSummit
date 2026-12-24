@@ -190,7 +190,7 @@ export function FeaturedTrekCard({ trek }: FeaturedTrekCardProps) {
                   Seats Left
                 </div>
                 <div className={cn("text-[0.88rem] font-bold font-sans", isLowSeats ? 'text-red-500' : 'text-foreground')}>
-                  {trek.nextDepartureAvailableSeats} only!
+                  {trek.nextDepartureAvailableSeats === 0 ? 'Full' : `${trek.nextDepartureAvailableSeats} only!`}
                 </div>
               </div>
             )}

@@ -82,7 +82,7 @@ function AvailabilityBadge({ batch }: { batch: UpcomingBatchResponse }) {
   if (batch.soldOut) {
     return (
       <span style={{ color: '#ef4444', fontWeight: 700, fontSize: '0.85rem', fontFamily: 'var(--font-sans-custom)' }}>
-        Sold Out
+        Full
       </span>
     );
   }
@@ -225,7 +225,22 @@ function BatchCard({ batch }: BatchCardProps) {
             </Link>
           </Button>
 
-          {!isSoldOut && (
+          {isSoldOut ? (
+            <Button
+              disabled
+              style={{
+                background: '#6B7280',
+                color: '#ffffff',
+                fontSize: '0.75rem',
+                fontWeight: 700,
+                height: '34px',
+                padding: '0 12px',
+                borderRadius: '8px',
+              }}
+            >
+              Full
+            </Button>
+          ) : (
             <Button
               asChild
               onClick={(e) => e.stopPropagation()}

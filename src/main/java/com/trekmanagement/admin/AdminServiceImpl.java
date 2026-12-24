@@ -4,6 +4,7 @@ import com.trekmanagement.admin.dto.DashboardResponse;
 import com.trekmanagement.admin.dto.DashboardResponse.*;
 import com.trekmanagement.admin.dto.DifficultyStatProjection;
 import com.trekmanagement.admin.dto.MonthlyStatProjection;
+import com.trekmanagement.common.util.DateTimeUtils;
 import com.trekmanagement.booking.Booking;
 import com.trekmanagement.booking.BookingRepository;
 import com.trekmanagement.booking.BookingStatus;
@@ -46,7 +47,7 @@ public class AdminServiceImpl implements AdminService {
     @Override
     @Transactional(readOnly = true)
     public DashboardResponse getDashboardData() {
-        LocalDate today = LocalDate.now();
+        LocalDate today = DateTimeUtils.todayInIndia();
 
         // 1. Stats
         BigDecimal revenue = bookingRepository.sumTotalRevenue();

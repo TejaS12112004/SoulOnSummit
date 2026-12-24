@@ -8,10 +8,11 @@ export const useCreateBooking = () => {
   
   return useMutation<CreateBookingResponseDto, Error, CreateBookingRequestDto>({
     mutationFn: (payload: CreateBookingRequestDto) => bookingService.create(payload),
-    onSuccess: () => {
-      // Invalidate both trek details and departures to update availableSeats
-      queryClient.invalidateQueries({ queryKey: queryKeys.treks.all });
+    onSettled: () => {
+      // On failure too: the batch may have just filled up or closed
+      queryClient.invalidateQueries({ queryKey: ['treks'] });
       queryClient.invalidateQueries({ queryKey: queryKeys.departures.all() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.home.all() });
     },
   });
 };

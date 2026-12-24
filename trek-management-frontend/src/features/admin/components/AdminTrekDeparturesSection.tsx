@@ -58,7 +58,7 @@ export function AdminTrekDeparturesSection({ trekId, departures }: AdminTrekDepa
       <div className="flex flex-wrap gap-3 justify-between items-center border-b pb-2">
         <div>
           <h2 className="text-xl font-semibold text-gray-900">Departures (Batches)</h2>
-          <p className="text-sm text-gray-500">Manage upcoming dates and prices for this trek.</p>
+          <p className="text-sm text-gray-500">Manage upcoming dates and prices. A departure is removed automatically once its registration deadline passes.</p>
         </div>
         <Button type="button" onClick={handleAddClick} size="sm">
           <Plus className="w-4 h-4 mr-2" /> Add Departure
@@ -103,6 +103,7 @@ export function AdminTrekDeparturesSection({ trekId, departures }: AdminTrekDepa
                     </td>
                     <td className="px-4 py-3">
                       {dep.availableSeats} / {dep.totalSeats}
+                      {dep.availableSeats === 0 && <span className="ml-2 font-semibold text-red-600">Full</span>}
                     </td>
                     <td className="px-4 py-3">
                       <select 

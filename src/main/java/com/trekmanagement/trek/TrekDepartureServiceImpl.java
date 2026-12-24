@@ -4,6 +4,7 @@ import com.trekmanagement.common.dto.PageResponse;
 import com.trekmanagement.common.exception.ConflictException;
 import com.trekmanagement.common.exception.ResourceNotFoundException;
 import com.trekmanagement.common.exception.ValidationException;
+import com.trekmanagement.common.util.DateTimeUtils;
 import com.trekmanagement.trek.dto.CreateDepartureRequest;
 import com.trekmanagement.trek.dto.DepartureResponse;
 import com.trekmanagement.trek.dto.UpdateDepartureRequest;
@@ -40,6 +41,7 @@ public class TrekDepartureServiceImpl implements TrekDepartureService {
                 request.getEndDate(),
                 request.getRegistrationDeadline()
         );
+        validateDeadlineNotPassed(request.getRegistrationDeadline());
 
         int effectiveTotalSeats = request.getTotalSeats();
         int effectiveAvailableSeats = request.getAvailableSeats() != null
@@ -86,6 +88,9 @@ public class TrekDepartureServiceImpl implements TrekDepartureService {
                 ? request.getRegistrationDeadline() : departure.getRegistrationDeadline();
 
         validateDateTriple(effectiveStart, effectiveEnd, effectiveDeadline);
+        if (!effectiveDeadline.equals(departure.getRegistrationDeadline())) {
+            validateDeadlineNotPassed(effectiveDeadline);
+        }
 
         // Resolve effective pricing
         BigDecimal effectivePrice    = request.getPrice()         != null
@@ -173,6 +178,10 @@ public class TrekDepartureServiceImpl implements TrekDepartureService {
                     "Departure is already in status: " + newStatus.name());
         }
 
+        if (newStatus == DepartureStatus.OPEN) {
+            validateDeadlineNotPassed(departure.getRegistrationDeadline());
+        }
+
         departure.setStatus(newStatus);
         TrekDeparture saved = departureRepository.save(departure);
         return departureMapper.toResponse(saved);
@@ -205,7 +214,7 @@ public class TrekDepartureServiceImpl implements TrekDepartureService {
     public List<DepartureResponse> listDeparturesAdmin(UUID trekId) {
         assertTrekExists(trekId);
         List<TrekDeparture> departures =
-                departureRepository.findByTrekIdOrderByStartDateAsc(trekId);
+                departureRepository.findByTrekIdAndIsActiveTrueOrderByStartDateAsc(trekId);
         return departureMapper.toResponseList(departures);
     }
 
@@ -227,8 +236,8 @@ public class TrekDepartureServiceImpl implements TrekDepartureService {
 
         List<TrekDeparture> departures =
                 departureRepository
-                        .findByTrekIdAndStatusAndIsActiveTrueAndStartDateAfterOrderByStartDateAsc(
-                                trekId, DepartureStatus.OPEN, LocalDate.now());
+                        .findByTrekIdAndStatusAndIsActiveTrueAndRegistrationDeadlineGreaterThanEqualOrderByStartDateAsc(
+                                trekId, DepartureStatus.OPEN, DateTimeUtils.todayInIndia());
         return departureMapper.toResponseList(departures);
     }
 
@@ -243,7 +252,7 @@ public class TrekDepartureServiceImpl implements TrekDepartureService {
         PageRequest pageable = PageRequest.of(page, safeSize, Sort.unsorted());
 
         Page<TrekDeparture> departurePage =
-                departureRepository.findPublicUpcoming(LocalDate.now(), pageable);
+                departureRepository.findPublicUpcoming(DateTimeUtils.todayInIndia(), pageable);
 
         Page<UpcomingDepartureResponse> responsePage = departurePage.map(this::toUpcomingResponse);
         return PageResponse.of(responsePage);
@@ -286,6 +295,18 @@ public class TrekDepartureServiceImpl implements TrekDepartureService {
             throw new ValidationException(
                     "Registration deadline (" + registrationDeadline +
                     ") must be before start date (" + startDate + ")");
+        }
+    }
+
+    /**
+     * A departure whose deadline has already passed would be removed automatically
+     * straight away, so tell the admin instead of silently dropping it.
+     */
+    private void validateDeadlineNotPassed(LocalDate registrationDeadline) {
+        if (registrationDeadline.isBefore(DateTimeUtils.todayInIndia())) {
+            throw new ValidationException(
+                    "Registration deadline (" + registrationDeadline + ") has already passed. " +
+                    "Choose today or a later date.");
         }
     }
 

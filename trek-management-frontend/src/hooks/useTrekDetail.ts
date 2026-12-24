@@ -8,5 +8,6 @@ export function useTrekDetail(id: string) {
     queryKey: queryKeys.treks.byId(id),
     queryFn: () => trekService.getById(id),
     enabled: !!id,
+    staleTime: 0, // seats and registration dates change, so refresh on every visit
   })
 }

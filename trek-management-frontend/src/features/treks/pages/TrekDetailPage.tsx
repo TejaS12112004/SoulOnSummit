@@ -42,7 +42,7 @@ export default function TrekDetailPage() {
     (a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime()
   ) : [];
 
-  const defaultBatchId = sortedDepartures.length > 0 ? sortedDepartures[0].id : null;
+  const defaultBatchId = (sortedDepartures.find((d) => !d.soldOut) ?? sortedDepartures[0])?.id ?? null;
   const selectedBatchId = userSelectedBatchId ?? defaultBatchId;
   const selectedBatch = trek.departures?.find((d) => d.id === selectedBatchId) ?? null
 

@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTrekDetail } from '@/hooks/useTrekDetail';
 import { useCreateBooking } from '../api/mutations';
+import { ROUTES } from '@/constants/routes';
 import type { ParticipantResponseDto } from '@/types/api';
 
 import { BookingHeader } from '../components/BookingHeader';
@@ -27,7 +28,7 @@ export function BookingPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
-  const { data: trek, isLoading, isError } = useTrekDetail(trekId ?? '');
+  const { data: trek, isLoading } = useTrekDetail(trekId ?? '');
   const createBooking = useCreateBooking();
 
   const [currentStep, setCurrentStep] = useState(1);
@@ -67,11 +68,31 @@ export function BookingPage() {
     return <div className="min-h-screen bg-background flex items-center justify-center text-foreground">Loading trek details...</div>;
   }
 
-  if (isError || !trek) {
-    return <div className="min-h-screen bg-background flex items-center justify-center text-foreground">Error loading trek details.</div>;
+  // Keep showing a trek that already loaded, even if a background refresh fails mid-booking
+  if (!trek) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-4 px-4 text-center text-foreground">
+        <p>This trek is not open for booking right now.</p>
+        <Link to={ROUTES.TREKS} className="font-semibold text-primary underline">See other treks</Link>
+      </div>
+    );
   }
 
   const selectedDeparture = trek.departures?.find(d => d.id === selectedBatchId);
+  // The server only lists batches whose registration is still open
+  const seatsLeft = selectedDeparture && !selectedDeparture.soldOut ? selectedDeparture.availableSeats : 0;
+  const batchNotice = !selectedBatchId || seatsLeft > 0
+    ? null
+    : selectedDeparture
+      ? 'This batch is full. Please choose another date.'
+      : 'Registration for this batch is closed. Please choose another date.';
+
+  const handleSelectBatch = (id: string) => {
+    setSelectedBatchId(id);
+    const seats = trek.departures?.find(d => d.id === id)?.availableSeats ?? 0;
+    if (travellers > seats) handleSetTravellers(Math.max(1, seats));
+  };
+
   const basePricePerPerson = selectedDeparture?.price ?? trek.lowestPrice ?? 0;
   const discountPerPerson = selectedDeparture?.discountPrice 
     ? basePricePerPerson - selectedDeparture.discountPrice 
@@ -125,8 +146,10 @@ export function BookingPage() {
               <BookingStep1
                 departures={trek.departures}
                 selectedBatchId={selectedBatchId}
-                setSelectedBatchId={setSelectedBatchId}
+                setSelectedBatchId={handleSelectBatch}
                 travellers={travellers}
+                seatsLeft={seatsLeft}
+                notice={batchNotice}
                 setTravellers={handleSetTravellers}
                 onContinue={handleContinue}
                 onBack={handleBack}

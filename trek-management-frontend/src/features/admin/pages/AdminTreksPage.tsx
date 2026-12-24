@@ -34,7 +34,7 @@ export function AdminTreksPage() {
       queryClient.invalidateQueries({ queryKey: ['treks'] }); // Invalidate public lists
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Failed to publish trek';
+      const message = error?.message || 'Failed to publish trek';
       toast.error(message);
     },
   });

@@ -1,5 +1,6 @@
 import { PhoneCall, Tag, Check, Trophy } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
+import { ROUTES } from '@/constants/routes'
 import { formatCurrency } from '@/utils/formatters/currency'
 import type { TrekResponseDto, DepartureResponseDto } from '@/types/api'
 
@@ -18,6 +19,8 @@ const cardClassName = "bg-card border border-border shadow-sm rounded-2xl p-6 mb
 
 export function BookingSidebar({ trek, selectedBatch }: BookingSidebarProps) {
   const navigate = useNavigate()
+  const isFull = selectedBatch?.soldOut ?? false
+  const canBook = !!selectedBatch && !isFull
   const price = selectedBatch ? selectedBatch.price : (trek.lowestPrice ?? 0)
   const originalPrice = price + 3000
 
@@ -55,28 +58,28 @@ export function BookingSidebar({ trek, selectedBatch }: BookingSidebarProps) {
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
             <span className="text-muted-foreground" style={{ fontSize: '0.83rem', fontFamily: 'inherit' }}>Seats Left</span>
             <span className={selectedBatch && selectedBatch.availableSeats <= 8 ? "text-primary" : "text-muted-foreground"} style={{ fontSize: '0.83rem', fontWeight: 700, fontFamily: 'inherit' }}>
-              {selectedBatch ? `${selectedBatch.availableSeats} only!` : '--'}
+              {!selectedBatch ? '--' : isFull ? 'Full' : `${selectedBatch.availableSeats} only!`}
             </span>
           </div>
         </div>
 
         {/* Book Now button */}
         <button
-          onClick={() => selectedBatch && navigate(`/book/${trek.id}?batch=${selectedBatch.id}`)}
-          disabled={!selectedBatch}
+          onClick={() => canBook && navigate(`/book/${trek.id}?batch=${selectedBatch.id}`)}
+          disabled={!canBook}
           style={{
-            width: '100%', background: selectedBatch ? '#F59E0B' : '#D1D5DB',
+            width: '100%', background: canBook ? '#F59E0B' : '#D1D5DB',
             color: '#fff', fontWeight: 700, fontSize: '0.92rem',
             border: 'none', borderRadius: '12px', padding: '14px',
-            marginBottom: '10px', cursor: selectedBatch ? 'pointer' : 'not-allowed',
+            marginBottom: '10px', cursor: canBook ? 'pointer' : 'not-allowed',
             fontFamily: 'inherit',
           }}
         >
-          {selectedBatch ? `Book Now — ${fmtDate(selectedBatch.startDate)}` : 'Select a Batch to Book'}
+          {!selectedBatch ? 'Select a Batch to Book' : isFull ? 'Full' : `Book Now — ${fmtDate(selectedBatch.startDate)}`}
         </button>
 
         {/* Call Expert button */}
-        <button style={{
+        <button onClick={() => navigate(ROUTES.CONTACT)} style={{
           width: '100%', background: '#1F4D3A', color: '#fff',
           fontWeight: 700, fontSize: '0.92rem', border: 'none',
           borderRadius: '12px', padding: '14px', display: 'flex',

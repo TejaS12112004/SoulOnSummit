@@ -41,6 +41,7 @@ export function TrekAvailableBatches({
               <button
                 key={dep.id}
                 onClick={() => onSelectBatch(dep.id)}
+                disabled={dep.soldOut}
                 className={selected ? 'bg-primary/5 border-primary' : 'bg-card border-border hover:border-primary/50'}
                 style={{
                   width: '100%',
@@ -51,7 +52,8 @@ export function TrekAvailableBatches({
                   borderWidth: '1.5px',
                   borderStyle: 'solid',
                   borderRadius: '12px',
-                  cursor: 'pointer',
+                  cursor: dep.soldOut ? 'not-allowed' : 'pointer',
+                  opacity: dep.soldOut ? 0.6 : 1,
                   transition: 'all 0.15s',
                   textAlign: 'left',
                 }}
@@ -70,8 +72,8 @@ export function TrekAvailableBatches({
                   </span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
-                  <span className={dep.availableSeats <= 6 ? 'text-primary' : 'text-muted-foreground'} style={{ fontSize: '0.78rem', fontWeight: 700, fontFamily: 'inherit' }}>
-                    {dep.availableSeats} seats
+                  <span className={dep.soldOut ? 'text-red-600' : dep.availableSeats <= 6 ? 'text-primary' : 'text-muted-foreground'} style={{ fontSize: '0.78rem', fontWeight: 700, fontFamily: 'inherit' }}>
+                    {dep.soldOut ? 'Full' : `${dep.availableSeats} ${dep.availableSeats === 1 ? 'seat' : 'seats'}`}
                   </span>
                   <span className="text-foreground" style={{ fontSize: '0.95rem', fontWeight: 700, fontFamily: 'inherit', minWidth: '70px', textAlign: 'right' }}>
                     {formatCurrency(dep.discountPrice ?? dep.price)}

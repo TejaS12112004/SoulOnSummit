@@ -17,18 +17,19 @@ import java.util.UUID;
 public interface TrekDepartureRepository extends JpaRepository<TrekDeparture, UUID> {
 
     /**
-     * All departures for a given trek, ordered by startDate ascending.
+     * All departures for a given trek that have not been removed (by an admin,
+     * or automatically once registration closed), ordered by startDate ascending.
      * Used by admin detail view.
      */
-    List<TrekDeparture> findByTrekIdOrderByStartDateAsc(UUID trekId);
+    List<TrekDeparture> findByTrekIdAndIsActiveTrueOrderByStartDateAsc(UUID trekId);
 
     /**
-     * Active, OPEN departures for a given trek with a future start date,
-     * ordered by startDate ascending.
+     * Active, OPEN departures for a given trek whose last registration date is
+     * today or later (which also means they start in the future), ordered by startDate ascending.
      * Used by public trek detail (batch selector) and publishing guard.
      */
-    List<TrekDeparture> findByTrekIdAndStatusAndIsActiveTrueAndStartDateAfterOrderByStartDateAsc(
-            UUID trekId, DepartureStatus status, LocalDate after);
+    List<TrekDeparture> findByTrekIdAndStatusAndIsActiveTrueAndRegistrationDeadlineGreaterThanEqualOrderByStartDateAsc(
+            UUID trekId, DepartureStatus status, LocalDate today);
 
     /**
      * Single departure belonging to a specific trek.
@@ -37,10 +38,11 @@ public interface TrekDepartureRepository extends JpaRepository<TrekDeparture, UU
     Optional<TrekDeparture> findByIdAndTrekId(UUID id, UUID trekId);
 
     /**
-     * Publishing guard: checks whether at least one active OPEN future departure exists.
+     * Publishing guard: checks whether at least one active OPEN departure
+     * is still accepting registrations.
      */
-    boolean existsByTrekIdAndStatusAndIsActiveTrueAndStartDateAfter(
-            UUID trekId, DepartureStatus status, LocalDate after);
+    boolean existsByTrekIdAndStatusAndIsActiveTrueAndRegistrationDeadlineGreaterThanEqual(
+            UUID trekId, DepartureStatus status, LocalDate today);
 
     /**
      * Decrement available seats atomically. This — along with incrementAvailableSeats
@@ -78,6 +80,20 @@ public interface TrekDepartureRepository extends JpaRepository<TrekDeparture, UU
     @Query("UPDATE TrekDeparture d SET d.isActive = false WHERE d.trek.id = :trekId")
     void deactivateAllByTrekId(@Param("trekId") UUID trekId);
 
+    /**
+     * Removes (soft-delete) every OPEN departure whose last registration date has
+     * passed. The rows stay, so existing bookings are unaffected.
+     */
+    @Modifying
+    @Query("""
+            UPDATE TrekDeparture d
+               SET d.isActive = false
+             WHERE d.isActive = true
+               AND d.status = 'OPEN'
+               AND d.registrationDeadline < :today
+            """)
+    int deactivateRegistrationClosed(@Param("today") LocalDate today);
+
     @Query("SELECT d FROM TrekDeparture d WHERE d.trek.id = :trekId AND d.status = 'OPEN' AND d.startDate >= :today ORDER BY d.startDate ASC")
     List<TrekDeparture> findOpenUpcomingDepartures(@Param("trekId") UUID trekId, @Param("today") LocalDate today);
 
@@ -93,7 +109,7 @@ public interface TrekDepartureRepository extends JpaRepository<TrekDeparture, UU
      *   - departure.status = OPEN            (CANCELLED/COMPLETED excluded)
      *   - trek.published = true              (public trek visibility)
      *   - trek.isActive = true               (not soft-deleted trek)
-     *   - departure.startDate >= :today      (future departures only)
+     *   - departure.registrationDeadline >= :today (registration still open)
      *
      * JOIN FETCH on d.trek avoids N+1 when mapping trek fields into the DTO.
      * Ordered by startDate ASC so oldest upcoming batch appears first.
@@ -107,7 +123,7 @@ public interface TrekDepartureRepository extends JpaRepository<TrekDeparture, UU
               AND d.status = 'OPEN'
               AND t.published = true
               AND t.isActive = true
-              AND d.startDate >= :today
+              AND d.registrationDeadline >= :today
             ORDER BY d.startDate ASC
             """)
     Page<TrekDeparture> findPublicUpcoming(@Param("today") LocalDate today, Pageable pageable);

@@ -47,9 +47,9 @@ export default function ContactPage() {
   const fade = shouldReduceMotion ? {} : fadeInUp;
   const staggerAnim = shouldReduceMotion ? {} : stagger;
 
-  const phone = settings?.supportPhone || '+91 90582 90383';
+  const phone = settings?.supportPhone || '+91 87709 38643';
   const email = settings?.supportEmail || 'thesoulonsummit@gmail.com';
-  const address = settings?.businessAddress || 'Bhopal, India';
+  const address = settings?.businessAddress || 'Uttarakhand, India';
   const instagramUrl = settings?.instagramUrl || INSTAGRAM_URL;
   const facebookUrl = settings?.facebookUrl;
   const youtubeUrl = settings?.youtubeUrl;
