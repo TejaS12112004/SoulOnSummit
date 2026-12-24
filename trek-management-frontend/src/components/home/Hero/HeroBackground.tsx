@@ -1,3 +1,5 @@
+import { HERO_VIDEO_URL } from '@/constants/media';
+
 interface HeroBackgroundProps {
   imageUrl: string;
   altText?: string;
@@ -7,7 +9,7 @@ export function HeroBackground(_props: HeroBackgroundProps) {
   return (
     <>
       <video
-        src="/hero-video.mp4"
+        src={HERO_VIDEO_URL}
         autoPlay
         loop
         muted

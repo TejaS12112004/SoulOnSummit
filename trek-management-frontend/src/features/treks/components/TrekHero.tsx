@@ -1,3 +1,5 @@
+import { HERO_VIDEO_URL } from '@/constants/media';
+
 export function TrekHero() {
   return (
     <div 
@@ -12,7 +14,7 @@ export function TrekHero() {
         playsInline
         className="absolute inset-0 z-0 w-full h-full object-cover"
       >
-        <source src="/hero-video.mp4" type="video/mp4" />
+        <source src={HERO_VIDEO_URL} type="video/mp4" />
       </video>
       
       {/* Dark Gradient Overlay */}
