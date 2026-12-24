@@ -114,7 +114,12 @@ export function BookingPage() {
     try {
       const res = await createBooking.mutateAsync({
         departureId: selectedBatchId,
-        participants: participants,
+        // One emergency contact is collected per booking, so it applies to every traveller
+        participants: participants.map(p => ({
+          ...p,
+          emergencyContactName: participants[0].emergencyContactName,
+          emergencyContactPhone: participants[0].emergencyContactPhone,
+        })),
       });
       setConfirmedBookingId(res.bookingId);
       return res;

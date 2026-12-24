@@ -213,6 +213,37 @@ public class BookingServiceImpl implements BookingService {
         doCancelBooking(booking);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public DepartureTravellersResponse getDepartureTravellers(UUID departureId) {
+        TrekDeparture departure = departureRepository.findById(departureId)
+                .orElseThrow(() -> new ResourceNotFoundException("Departure not found"));
+
+        List<DepartureTravellersResponse.Traveller> travellers = bookingRepository
+                .findWithParticipants(departureId, List.of(BookingStatus.CONFIRMED, BookingStatus.COMPLETED))
+                .stream()
+                .flatMap(b -> b.getParticipants().stream().map(p -> DepartureTravellersResponse.Traveller.builder()
+                        .fullName(p.getFullName())
+                        .phone(p.getPhone())
+                        .email(p.getEmail())
+                        .age(p.getAge())
+                        .gender(p.getGender())
+                        .emergencyContactName(p.getEmergencyContactName())
+                        .emergencyContactPhone(p.getEmergencyContactPhone())
+                        .emergencyContactRelation(p.getMedicalConditions())
+                        .bookingReference(b.getBookingReference())
+                        .bookedAt(b.getBookedAt())
+                        .build()))
+                .toList();
+
+        return DepartureTravellersResponse.builder()
+                .trekTitle(departure.getTrek().getTitle())
+                .startDate(departure.getStartDate())
+                .endDate(departure.getEndDate())
+                .travellers(travellers)
+                .build();
+    }
+
     private void doCancelBooking(Booking booking) {
         if (booking.getStatus() == BookingStatus.CANCELLED || booking.getStatus() == BookingStatus.EXPIRED) {
             throw new ValidationException("Booking is already " + booking.getStatus());

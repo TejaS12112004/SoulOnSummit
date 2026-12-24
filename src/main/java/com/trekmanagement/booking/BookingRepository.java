@@ -27,6 +27,17 @@ public interface BookingRepository extends JpaRepository<Booking, UUID>, JpaSpec
     @Query("SELECT b FROM Booking b WHERE b.status = 'PENDING_PAYMENT' AND b.paymentDueAt < :now")
     List<Booking> findExpiredPendingBookings(@Param("now") Instant now);
 
+    /** Paid bookings for one departure, with their travellers, oldest booking first. */
+    @Query("""
+            SELECT DISTINCT b FROM Booking b
+            LEFT JOIN FETCH b.participants
+            WHERE b.departure.id = :departureId
+              AND b.status IN :statuses
+            ORDER BY b.bookedAt ASC
+            """)
+    List<Booking> findWithParticipants(@Param("departureId") UUID departureId,
+                                       @Param("statuses") List<BookingStatus> statuses);
+
     // ── Dashboard Aggregation Queries ───────────────────────────────────────
 
     @Query("SELECT COUNT(b) FROM Booking b WHERE b.bookedAt >= :start AND b.bookedAt <= :end")

@@ -1,5 +1,6 @@
 package com.trekmanagement.booking;
 
+import com.trekmanagement.booking.dto.DepartureTravellersResponse;
 import com.trekmanagement.booking.dto.AdminBookingResponse;
 import com.trekmanagement.booking.dto.BookingResponse;
 import com.trekmanagement.booking.dto.BookingSummaryResponse;
@@ -31,4 +32,6 @@ public interface BookingService {
     AdminBookingResponse updateBookingAdmin(UUID id, UpdateBookingAdminRequest request);
 
     void cancelBookingAdmin(UUID id);
+
+    DepartureTravellersResponse getDepartureTravellers(UUID departureId);
 }

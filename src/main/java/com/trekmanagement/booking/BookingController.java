@@ -4,6 +4,7 @@ import com.trekmanagement.booking.dto.AdminBookingResponse;
 import com.trekmanagement.booking.dto.BookingResponse;
 import com.trekmanagement.booking.dto.BookingSummaryResponse;
 import com.trekmanagement.booking.dto.CreateBookingRequest;
+import com.trekmanagement.booking.dto.DepartureTravellersResponse;
 import com.trekmanagement.common.dto.ApiResponse;
 import com.trekmanagement.payment.dto.CreateBookingResponse;
 import jakarta.validation.Valid;
@@ -84,6 +85,14 @@ public class BookingController {
         return ResponseEntity.ok(ApiResponse.success(bookingService.searchAdminBookings(filter)));
     }
 
+    @GetMapping("/admin/departures/{departureId}/travellers")
+    @PreAuthorize("hasRole('ADMIN')")
+    @SecurityRequirement(name = "bearerAuth")
+    @Operation(summary = "List everyone with a paid booking on a departure (Admin)")
+    public ApiResponse<DepartureTravellersResponse> getDepartureTravellers(@PathVariable UUID departureId) {
+        return ApiResponse.success(bookingService.getDepartureTravellers(departureId));
+    }
+
     @GetMapping("/admin/bookings/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     @SecurityRequirement(name = "bearerAuth")
@@ -105,6 +114,7 @@ public class BookingController {
     }
 
     @PostMapping("/admin/bookings/{id}/cancel")
+    @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<Void> cancelBookingAdmin(@PathVariable UUID id) {
         bookingService.cancelBookingAdmin(id);
         return ApiResponse.success("Booking cancelled successfully", null);

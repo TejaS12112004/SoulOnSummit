@@ -97,10 +97,24 @@ public interface TrekDepartureRepository extends JpaRepository<TrekDeparture, UU
     @Query("SELECT d FROM TrekDeparture d WHERE d.trek.id = :trekId AND d.status = 'OPEN' AND d.startDate >= :today ORDER BY d.startDate ASC")
     List<TrekDeparture> findOpenUpcomingDepartures(@Param("trekId") UUID trekId, @Param("today") LocalDate today);
 
-    @Query("SELECT COUNT(d) FROM TrekDeparture d WHERE d.isActive = true AND d.trek.published = true AND d.status = :status AND d.startDate >= :date")
-    long countUpcomingActiveDepartures(@Param("status") DepartureStatus status, @Param("date") LocalDate date);
-
-    List<TrekDeparture> findTop5ByStatusAndIsActiveTrueAndTrekPublishedTrueAndStartDateGreaterThanEqualOrderByStartDateAsc(DepartureStatus status, LocalDate after);
+    /**
+     * Departures for the admin dashboard that have not started yet: those on sale,
+     * plus any with paid travellers. The second group matters because a departure is
+     * removed from the site once registration closes, which is when the admin needs
+     * its traveller list.
+     */
+    @Query("""
+            SELECT d FROM TrekDeparture d
+            JOIN FETCH d.trek t
+            WHERE d.status = 'OPEN'
+              AND d.startDate >= :today
+              AND ((d.isActive = true AND t.published = true)
+                   OR EXISTS (SELECT 1 FROM Booking b
+                               WHERE b.departure = d
+                                 AND b.status = 'CONFIRMED'))
+            ORDER BY d.startDate ASC
+            """)
+    List<TrekDeparture> findUpcomingForAdmin(@Param("today") LocalDate today);
 
     /**
      * Returns all publicly visible upcoming departures across ALL published, active treks.

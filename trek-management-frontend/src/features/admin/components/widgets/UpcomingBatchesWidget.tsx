@@ -1,11 +1,34 @@
 import type { UpcomingBatch } from '@/hooks/useAdminDashboard';
-import { CalendarDays } from 'lucide-react';
+import { useState } from 'react';
+import { CalendarDays, Download } from 'lucide-react';
+import { toast } from 'sonner';
+import adminBookingService from '@/services/adminBookingService';
+import { downloadTravellerSheet } from '@/utils/travellerSheet';
 
 interface UpcomingBatchesWidgetProps {
   batches: UpcomingBatch[];
 }
 
 export function UpcomingBatchesWidget({ batches }: UpcomingBatchesWidgetProps) {
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
+
+  const handleDownload = async (departureId: string) => {
+    setDownloadingId(departureId);
+    try {
+      const data = await adminBookingService.getDepartureTravellers(departureId);
+      if (data.travellers.length === 0) {
+        toast.info('No paid bookings for this departure yet.');
+        return;
+      }
+      await downloadTravellerSheet(data);
+      toast.success(`Downloaded ${data.travellers.length} traveller${data.travellers.length === 1 ? '' : 's'}`);
+    } catch (error) {
+      toast.error((error as { message?: string })?.message || 'Could not download the traveller list');
+    } finally {
+      setDownloadingId(null);
+    }
+  };
+
   return (
     <div style={{
       background: '#fff',
@@ -22,10 +45,10 @@ export function UpcomingBatchesWidget({ batches }: UpcomingBatchesWidgetProps) {
         </h2>
       </div>
 
-      <div style={{ minWidth: '700px' }}>
+      <div style={{ minWidth: '900px' }}>
         {/* Table Header */}
         <div style={{ 
-          display: 'grid', gridTemplateColumns: '2fr 1fr 1.5fr 1fr 1fr 1.5fr 0.8fr', 
+          display: 'grid', gridTemplateColumns: '2fr 1fr 1.5fr 1fr 1fr 1.3fr 230px', 
           gap: '16px', borderBottom: '1px solid #EBEBEB', paddingBottom: '12px',
           fontSize: '0.75rem', fontWeight: 700, color: '#9CA3AF', 
           textTransform: 'uppercase', letterSpacing: '0.05em', fontFamily: 'inherit'
@@ -49,7 +72,7 @@ export function UpcomingBatchesWidget({ batches }: UpcomingBatchesWidgetProps) {
 
             return (
               <div key={batch.id} style={{ 
-                display: 'grid', gridTemplateColumns: '2fr 1fr 1.5fr 1fr 1fr 1.5fr 0.8fr', 
+                display: 'grid', gridTemplateColumns: '2fr 1fr 1.5fr 1fr 1fr 1.3fr 230px', 
                 gap: '16px', alignItems: 'center', padding: '16px 0',
                 borderBottom: index !== batches.length - 1 ? '1px solid #F3F4F6' : 'none',
                 fontSize: '0.85rem', color: '#4B5563', fontFamily: 'inherit'
@@ -70,7 +93,21 @@ export function UpcomingBatchesWidget({ batches }: UpcomingBatchesWidgetProps) {
                   </span>
                 </div>
 
-                <div style={{ textAlign: 'center' }}>
+                <div style={{ display: 'flex', justifyContent: 'center', gap: '8px' }}>
+                  <button
+                    onClick={() => handleDownload(batch.id)}
+                    disabled={downloadingId !== null}
+                    aria-label={`Download traveller list for ${batch.trekName}, ${batch.date}`}
+                    style={{
+                      background: '#1F4D3A', border: '1px solid #1F4D3A', color: '#fff',
+                      padding: '6px 12px', borderRadius: '8px', fontSize: '0.75rem', fontWeight: 700,
+                      display: 'inline-flex', alignItems: 'center', gap: '6px', whiteSpace: 'nowrap',
+                      cursor: downloadingId ? 'wait' : 'pointer', opacity: downloadingId ? 0.6 : 1
+                    }}
+                  >
+                    <Download style={{ width: 14, height: 14 }} />
+                    {downloadingId === batch.id ? 'Preparing…' : 'Travellers'}
+                  </button>
                   <button style={{
                     background: '#fff', border: '1px solid #1F4D3A', color: '#1F4D3A',
                     padding: '6px 14px', borderRadius: '8px', fontSize: '0.75rem',

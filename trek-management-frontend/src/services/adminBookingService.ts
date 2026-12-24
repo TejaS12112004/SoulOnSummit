@@ -1,3 +1,4 @@
+import type { DepartureTravellers } from '@/types/api';
 import apiClient from '@/api/apiClient';
 import type { ApiResponse, PageResponse } from '@/types/api';
 import type { AdminBookingResponse, BookingResponseDto, UpdateBookingAdminRequest, BookingStatus, PaymentStatus } from '@/types/api';
@@ -30,6 +31,15 @@ const adminBookingService = {
   getBookingDetails: (id: string): Promise<BookingResponseDto> => {
     return apiClient
       .get<ApiResponse<BookingResponseDto>>(`/admin/bookings/${id}`)
+      .then((res) => res.data.data);
+  },
+
+  /**
+   * Everyone with a paid booking on a departure
+   */
+  getDepartureTravellers: (departureId: string): Promise<DepartureTravellers> => {
+    return apiClient
+      .get<ApiResponse<DepartureTravellers>>(`/admin/departures/${departureId}/travellers`)
       .then((res) => res.data.data);
   },
 

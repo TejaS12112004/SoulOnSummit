@@ -8,7 +8,6 @@ import com.trekmanagement.common.util.DateTimeUtils;
 import com.trekmanagement.booking.Booking;
 import com.trekmanagement.booking.BookingRepository;
 import com.trekmanagement.booking.BookingStatus;
-import com.trekmanagement.trek.DepartureStatus;
 import com.trekmanagement.trek.TrekDeparture;
 import com.trekmanagement.trek.TrekDepartureRepository;
 import com.trekmanagement.trek.TrekRepository;
@@ -52,14 +51,14 @@ public class AdminServiceImpl implements AdminService {
         // 1. Stats
         BigDecimal revenue = bookingRepository.sumTotalRevenue();
         long totalUsers = userRepository.count();
-        long upcomingDeparturesCount = departureRepository.countUpcomingActiveDepartures(DepartureStatus.OPEN, today);
+        List<TrekDeparture> upcomingDepartures = departureRepository.findUpcomingForAdmin(today);
         long totalBookings = bookingRepository.countByStatusIn(List.of(BookingStatus.CONFIRMED));
 
         DashboardStats stats = DashboardStats.builder()
                 .totalBookings(totalBookings)
                 .totalRevenue(revenue != null ? revenue : BigDecimal.ZERO)
                 .activeUsers(totalUsers) // Using totalUsers as activeUsers
-                .upcomingDepartures(upcomingDeparturesCount)
+                .upcomingDepartures(upcomingDepartures.size())
                 .build();
 
         // 2. Monthly Charts (Last 6 months + Current month = 7 data points)
@@ -149,9 +148,8 @@ public class AdminServiceImpl implements AdminService {
         activities.sort(Comparator.comparing(RecentActivity::getTimestamp).reversed());
         List<RecentActivity> recentActivity = activities.stream().limit(5).collect(Collectors.toList());
 
-        // 6. Upcoming Batches (Top 5 nearest future open departures)
-        List<TrekDeparture> departures = departureRepository.findTop5ByStatusAndIsActiveTrueAndTrekPublishedTrueAndStartDateGreaterThanEqualOrderByStartDateAsc(DepartureStatus.OPEN, today);
-        List<UpcomingBatch> upcomingBatches = departures.stream().map(d -> UpcomingBatch.builder()
+        // 6. Upcoming Batches (nearest first)
+        List<UpcomingBatch> upcomingBatches = upcomingDepartures.stream().map(d -> UpcomingBatch.builder()
                 .id(d.getId().toString())
                 .trekName(d.getTrek().getTitle())
                 .date(d.getStartDate().format(DATE_FORMATTER))

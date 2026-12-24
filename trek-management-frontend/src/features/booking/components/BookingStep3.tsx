@@ -102,7 +102,6 @@ export function BookingStep3({ primaryParticipant, updatePrimaryParticipant, onC
             value={primaryParticipant.medicalConditions || ''} 
             onChange={(e) => updatePrimaryParticipant('medicalConditions', e.target.value)}
           />
-          <span style={{ fontSize: '11px', color: '#94A3B8' }}>* Note: Storing relationship temporarily in medicalConditions due to DTO constraints</span>
         </div>
       </div>
 

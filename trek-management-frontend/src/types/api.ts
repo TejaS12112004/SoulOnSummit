@@ -468,3 +468,22 @@ export interface VerifyPaymentRequestDto {
   razorpayPaymentId: string;
   razorpaySignature: string;
 }
+
+/** GET /admin/departures/:id/travellers — everyone with a paid booking on a departure */
+export interface DepartureTravellers {
+  trekTitle: string;
+  startDate: string;
+  endDate: string;
+  travellers: {
+    fullName: string;
+    phone?: string | null;
+    email?: string | null;
+    age?: number | null;
+    gender?: string | null;
+    emergencyContactName?: string | null;
+    emergencyContactPhone?: string | null;
+    emergencyContactRelation?: string | null;
+    bookingReference: string;
+    bookedAt: string;
+  }[];
+}
